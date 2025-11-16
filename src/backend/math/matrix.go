@@ -1,4 +1,4 @@
-package math
+package algeo
 
 import (
 	"gonum.org/v1/gonum/mat"
@@ -22,6 +22,10 @@ func (A Matrix) At(i, j int) float64 {
 
 func (A *Matrix) Set(i, j int, v float64) {
 	A.M.Set(i, j, v)
+}
+
+func (A Matrix) Dims() (r, c int) {
+	return A.M.Dims()
 }
 
 func (A Matrix) Rows() int { return A.M.RawMatrix().Rows }

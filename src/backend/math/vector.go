@@ -1,4 +1,4 @@
-package math
+package algeo
 
 import "math"
 
