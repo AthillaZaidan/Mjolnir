@@ -1,11 +1,11 @@
 package main
 
 import (
+	algeo_math "mjolnir-backend/math"
 	"net/http"
 
 	"fmt"
 	"math"
-	algeo "mjolnir-backend/math"
 
 	"gonum.org/v1/gonum/mat"
 
@@ -56,13 +56,13 @@ func main() {
 		3, 6,
 	}
 
-	X := algeo.FromData(3, 2, data) // (d=3 rows, N=2 cols)
+	X := algeo_math.FromData(3, 2, data) // (d=3 rows, N=2 cols)
 
 	fmt.Println("=== Original Matrix X ===")
 	printMatrix("X", X.M)
 
 	// 2. Compute SVD
-	svd, err := algeo.ComputeSVD(X, 1e-12, 100)
+	svd, err := algeo_math.ComputeSVD(X, 1e-12, 100)
 	if err != nil {
 		panic(err)
 	}

@@ -1,4 +1,4 @@
-package algeo
+package algeo_math
 
 import (
 	"gonum.org/v1/gonum/mat"
