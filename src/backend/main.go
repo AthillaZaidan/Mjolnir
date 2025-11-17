@@ -1,7 +1,7 @@
 package main
 
 import (
-	algeo_math "mjolnir-backend/math"
+	algeo "mjolnir-backend/math"
 	"net/http"
 
 	"fmt"
@@ -56,13 +56,13 @@ func main() {
 		3, 6,
 	}
 
-	X := algeo_math.FromData(3, 2, data) // (d=3 rows, N=2 cols)
+	X := algeo.FromData(3, 2, data) // (d=3 rows, N=2 cols)
 
 	fmt.Println("=== Original Matrix X ===")
 	printMatrix("X", X.M)
 
 	// 2. Compute SVD
-	svd, err := algeo_math.ComputeSVD(X, 1e-12, 100)
+	svd, err := algeo.ComputeSVD(X, 1e-12, 100)
 	if err != nil {
 		panic(err)
 	}
@@ -103,5 +103,24 @@ func main() {
 			errorSum += diff * diff
 		}
 	}
+    
 	fmt.Printf("Reconstruction error (Fro norm): %.12f\n", math.Sqrt(errorSum))
+
+	fmt.Println("\n=== PCA TEST ===")
+
+	pca := algeo.PCAModel{}
+	err = pca.Fit(X, 1, 1e-12, 50) // reduce to 1D
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println("Mean:", pca.Mean)
+	fmt.Println("U1:", pca.Uk)
+
+	proj, _ := pca.Transform([]float64{1, 2, 3})
+	fmt.Println("Projection of [1 2 3]:", proj)
+
+	recon, _ := pca.InverseTransform(proj)
+	fmt.Println("Reconstruction of projection:", recon)
+
 }
