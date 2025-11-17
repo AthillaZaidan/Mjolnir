@@ -53,7 +53,7 @@ func jacobiRotate(A *mat.Dense, V *mat.Dense, p, q int) {
 
 // EigenJacobi runs Jacobi diagonalization on symmetric matrix A (as Matrix wrapper).
 // eps is convergence tolerance (in epsilon, maybe arount 1e-8 until 1e-12 (?)) for max off-diagonal absolute value, maxIter is iteration limit.
-func EigenJacobi(A Matrix, eps float64, maxIter int) (eigenValues []float64, eigenVectors Matrix) {
+func eigenJacobi(A Matrix, eps float64, maxIter int) (eigenValues []float64, eigenVectors Matrix) {
 
 	// clone A into a mat.Dense for mutation
 	n, _ := A.Dims()
@@ -65,8 +65,8 @@ func EigenJacobi(A Matrix, eps float64, maxIter int) (eigenValues []float64, eig
 		V.Set(i, i, 1.0)
 	}
 
+	// find largest off-diagonal element
 	for iter := 0; iter < maxIter; iter++ {
-		// find largest off-diagonal element
 		maxVal := 0.0
 		p, q := 0, 1
 		for i := 0; i < n; i++ {
@@ -95,8 +95,8 @@ func EigenJacobi(A Matrix, eps float64, maxIter int) (eigenValues []float64, eig
 
 // SortedEigen computes eigenpairs and returns them sorted by descending eigenvalue.
 // Returns vals (len n) and V where columns are corresponding eigenvectors.
-func SortedEigen(A Matrix, eps float64, maxIter int) (vals []float64, V Matrix) {
-	vals, V = EigenJacobi(A, eps, maxIter)
+func sortedEigen(A Matrix, eps float64, maxIter int) (vals []float64, V Matrix) {
+	vals, V = eigenJacobi(A, eps, maxIter)
 	// create indices and sort by vals descending
 	n := len(vals)
 	idx := make([]int, n)
