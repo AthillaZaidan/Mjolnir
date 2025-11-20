@@ -2,7 +2,7 @@ package preprocess
 
 import (
 	"encoding/json"
-	"io/ioutil"
+	"os"
 	"path/filepath"
 )
 
@@ -16,7 +16,7 @@ type Mapper map[string]BookEntry
 
 func LoadMapper(path string) (Mapper, error) {
 	absPath, _ := filepath.Abs(path)
-	data, err := ioutil.ReadFile(absPath)
+	data, err := os.ReadFile(absPath)
 	if err != nil {
 		return nil, err
 	}

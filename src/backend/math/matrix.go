@@ -43,3 +43,26 @@ func (A Matrix) Transpose() Matrix {
 	out.M.CloneFrom(A.M.T())
 	return out
 }
+
+func VectorsToMatrix(vectors [][]float64) Matrix {
+	if len(vectors) == 0 {
+		panic("no vectors")
+	}
+	d := len(vectors[0])
+	N := len(vectors)
+
+	// Flatten all vectors into a single slice (column-major order for gonum)
+	data := make([]float64, d*N)
+	for j := 0; j < N; j++ {
+		vec := vectors[j]
+		for i := 0; i < d; i++ {
+			data[j*d+i] = vec[i]
+		}
+	}
+
+	// Create matrix from raw data (gonum uses row-major, so we create transposed and transpose it)
+	temp := mat.NewDense(N, d, data)
+	X := NewMatrix(d, N)
+	X.M.Copy(temp.T())
+	return X
+}

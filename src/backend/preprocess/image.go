@@ -34,7 +34,7 @@ func ToGray(img image.Image) *image.Gray {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			r, g, b, _ := img.At(x, y).RGBA()
 
-			// Convert to 0..1 floats                                                                                                                                                         
+			// Convert to 0..1 floats
 			R := float64(r) / 65535.0
 			G := float64(g) / 65535.0
 			B := float64(b) / 65535.0
@@ -48,7 +48,7 @@ func ToGray(img image.Image) *image.Gray {
 	return gray
 }
 
-// Flatten grayscale image into a 1D vector of float64 
+// Flatten grayscale image into a 1D vector of float64
 func FlattenGray(img *image.Gray) []float64 {
 	bounds := img.Bounds()
 	w, h := bounds.Dx(), bounds.Dy()
@@ -62,7 +62,7 @@ func FlattenGray(img *image.Gray) []float64 {
 			idx++
 		}
 	}
- 
+
 	return vec
 }
 
@@ -73,10 +73,7 @@ func ProcessCoverImage(path string) ([]float64, error) {
 		return nil, err
 	}
 
-	// Since size is always 200x300, no resize needed.
 	gray := ToGray(img)
-
 	vec := FlattenGray(gray)
-
 	return vec, nil
 }

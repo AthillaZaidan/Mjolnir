@@ -2,119 +2,141 @@ package algeo
 
 import (
 	"errors"
+	"fmt"
+	"time"
 
 	"gonum.org/v1/gonum/mat"
 )
 
 type PCAModel struct {
 	Mean []float64  // mean vector (length d)
-	Uk   *mat.Dense // U_k matrix (d x k)
-	Zk   []float64  // top-k singular values
-	K    int        // reduced dimensionality
-	D    int        // original dimensionality
+	Uk   *mat.Dense // top‐k left singular vectors (d x k)
+	Zk   []float64  // top‐k singular values
+	K    int        // reduced dimension
+	D    int        // original dimension
 }
 
-// Helper function for X - mean
+// Constructor
+func NewPCAModel() *PCAModel {
+	return &PCAModel{}
+}
+
+// Centralize X by subtracting mean of each row (feature)
 func centralizeData(X Matrix) ([]float64, Matrix) {
 	d, N := X.M.Dims()
+	rawData := X.M.RawMatrix().Data
+	stride := X.M.RawMatrix().Stride
 
 	mean := make([]float64, d)
+	invN := 1.0 / float64(N)
 
-	// get mean vector for each row
+	// Compute mean
 	for i := 0; i < d; i++ {
+		sum := 0.0
 		for j := 0; j < N; j++ {
-			mean[i] += X.M.At(i, j)
+			sum += rawData[i*stride+j]
 		}
-		mean[i] /= float64(N)
+		mean[i] = sum * invN
 	}
 
-	// subtract mean from each column
-	res := NewMatrix(d, N)
+	// Centralize in-place on new matrix
+	Xc := NewMatrix(d, N)
+	rawDataC := Xc.M.RawMatrix().Data
+	strideC := Xc.M.RawMatrix().Stride
+
 	for i := 0; i < d; i++ {
+		mi := mean[i]
 		for j := 0; j < N; j++ {
-			res.Set(i, j, X.M.At(i, j)-mean[i])
+			rawDataC[i*strideC+j] = rawData[i*stride+j] - mi
 		}
 	}
 
-	return mean, res
+	return mean, Xc
 }
 
+// Fit PCA model using QR Eigendecomposition SVD
 func (p *PCAModel) Fit(X Matrix, k int, eps float64, maxIter int) error {
+	start := time.Now()
 	d, N := X.M.Dims()
+
 	if N == 0 || d == 0 {
 		return errors.New("empty dataset")
 	}
 	if k <= 0 || k > N {
-		return errors.New("invalid k")
+		return errors.New("invalid k (must be 1..N)")
 	}
 
-	// center the matrix (important!!)
+	// Center data
+	t0 := time.Now()
 	mean, Xc := centralizeData(X)
+	fmt.Printf("[PCA] Data centralization: %v\n", time.Since(t0))
 	p.Mean = mean
+	p.D = d
+	p.K = k
 
-	// Compute SVD on centered matrix
-	svd, err := ComputeSVD(Xc, eps, maxIter)
+	// Compute SVD of centered matrix
+	t1 := time.Now()
+	fmt.Println("[PCA] Starting SVD computation...")
+	svd, err := ComputeSVD(Xc, eps, maxIter, k)
 	if err != nil {
 		return err
 	}
+	fmt.Printf("[PCA] SVD computation: %v\n", time.Since(t1))
 
-	// Extract first k columns of U and first k singular values
+	// Extract top-k U (use gonum slicing)
 	p.Uk = mat.NewDense(d, k, nil)
-	for i := 0; i < d; i++ {
-		for j := 0; j < k; j++ {
-			p.Uk.Set(i, j, svd.U.At(i, j))
-		}
-	}
+	p.Uk.Copy(svd.U.Slice(0, d, 0, k))
 
+	// Extract top-k singular values
 	p.Zk = make([]float64, k)
 	for i := 0; i < k; i++ {
 		p.Zk[i] = svd.Z[i]
 	}
 
-	p.K = k
-	p.D = d
+	fmt.Printf("[PCA] Total PCA.Fit time: %v\n", time.Since(start))
 	return nil
 }
 
-// Transform projects a sample x (length d) into PCA space (length k)
+// Project sample x (length d) into PCA space (length k)
 func (p *PCAModel) Transform(x []float64) ([]float64, error) {
 	if len(x) != p.D {
-		return nil, errors.New("wrong dimensionality")
+		return nil, errors.New("input dimension does not match PCA model")
 	}
 
-	// subtract mean
-	xc := make([]float64, p.D)
+	// x centered
+	xc := mat.NewVecDense(p.D, nil)
 	for i := 0; i < p.D; i++ {
-		xc[i] = x[i] - p.Mean[i]
+		xc.SetVec(i, x[i]-p.Mean[i])
 	}
 
-	// y = Uk^T * xc
+	// y = Uk^T * xc  (use gonum matrix-vector multiplication)
+	var yVec mat.VecDense
+	yVec.MulVec(p.Uk.T(), xc)
+
+	// Convert to slice
 	y := make([]float64, p.K)
 	for j := 0; j < p.K; j++ {
-		sum := 0.0
-		for i := 0; i < p.D; i++ {
-			sum += p.Uk.At(i, j) * xc[i]
-		}
-		y[j] = sum
+		y[j] = yVec.AtVec(j)
 	}
 
 	return y, nil
 }
 
+// Reverse projection y → x
 func (p *PCAModel) InverseTransform(y []float64) ([]float64, error) {
 	if len(y) != p.K {
 		return nil, errors.New("wrong PCA vector size")
 	}
 
-	x := make([]float64, p.D)
+	// x = Uk * y + mean  (use gonum matrix-vector multiplication)
+	yVec := mat.NewVecDense(p.K, y)
+	var xVec mat.VecDense
+	xVec.MulVec(p.Uk, yVec)
 
-	// x = Uk * y
+	// Add mean
+	x := make([]float64, p.D)
 	for i := 0; i < p.D; i++ {
-		sum := 0.0
-		for j := 0; j < p.K; j++ {
-			sum += p.Uk.At(i, j) * y[j]
-		}
-		x[i] = sum + p.Mean[i]
+		x[i] = xVec.AtVec(i) + p.Mean[i]
 	}
 
 	return x, nil

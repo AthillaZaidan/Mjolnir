@@ -48,3 +48,4 @@ func Distance(a, b Vector) float64 {
 func CosineSimilarity(a, b Vector) float64 {
 	return Dot(a, b) / (Norm(a) * Norm(b))
 }
+
