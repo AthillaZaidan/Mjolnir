@@ -148,11 +148,12 @@ func QREigenDecomposition(A Matrix, eps float64, maxIter int) ([]float64, *mat.D
 		}
 	}
 
-	// Extract eigenvalues (diagonal)
+	// Extract eigenvalues (diagonal) using raw access
 	t0 := time.Now()
 	vals := make([]float64, n)
+	rawAk := Ak.RawMatrix()
 	for i := 0; i < n; i++ {
-		vals[i] = Ak.At(i, i)
+		vals[i] = rawAk.Data[i*rawAk.Stride+i]
 	}
 
 	// Sort eigenvalues + eigenvectors largest → smallest

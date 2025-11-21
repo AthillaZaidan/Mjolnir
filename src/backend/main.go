@@ -31,7 +31,7 @@ func main() {
 	pca := algeo.NewPCAModel()
 	fmt.Println("Training PCA model...")
 	fmt.Println("(Computing eigendecomposition of 523x523 matrix, not 60000x60000)")
-	if err := pca.Fit(X, 50, 1e-9, 50); err != nil {
+	if err := pca.Fit(X, 100, 1e-12, 50); err != nil {
 		panic(err)
 	}
 
