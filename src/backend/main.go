@@ -7,75 +7,88 @@ import (
 	"time"
 )
 
-func main() {
-	// 1. Load mapper.json
-	mapper, err := preprocess.LoadMapper("data/mapper.json")
-	if err != nil {
-		panic(err)
-	}
-
-	// 2. Process all covers → [][]float64
-	vectors, err := preprocess.ProcessAllCovers(mapper, "data")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println("Loaded vectors:", len(vectors))
-
-	// 3. Convert vectors → matrix X (d x N)
-	X := algeo.VectorsToMatrix(vectors)
-	fmt.Println("Data matrix size:", X.Rows(), "x", X.Cols())
-
-	// 4. Run PCA
-	start := time.Now()
-	pca := algeo.NewPCAModel()
-	fmt.Println("Training PCA model...")
-	fmt.Println("(Computing eigendecomposition of 523x523 matrix")
-	if err := pca.Fit(X, 3, 1e-12, 100); err != nil {
-		panic(err)
-	}
-
-	// 5. Pick first image vector and transform/reconstruct
-	y, err := pca.Transform(vectors[0])
-	if err != nil {
-		panic(err)
-	}
-
-	xrec, err := pca.InverseTransform(y)
-	if err != nil {
-		panic(err)
-	}
-
-	elapsed := time.Since(start)
-
-	fmt.Println("PCA training finished in:", elapsed)
-
-	fmt.Println("Mean dimension:", len(pca.Mean))
-	fmt.Println("Eigenvector matrix Uk size:", pca.Uk.RawMatrix().Rows, "x", pca.Uk.RawMatrix().Cols)
-	fmt.Println("Example PCA projection length:", len(y))
-	fmt.Println("Example reconstruction length:", len(xrec))
-}
-
 // func main() {
+// 	// 1. Load mapper.json
 // 	mapper, err := preprocess.LoadMapper("data/mapper.json")
 // 	if err != nil {
 // 		panic(err)
 // 	}
 
-// 	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+// 	// 2. Process all covers → [][]float64
+// 	vectors, err := preprocess.ProcessAllCovers(mapper, "data")
+// 	if err != nil {
+// 		panic(err)
+// 	}
 
-// 	vocab, vocabList := preprocess.BuildVocabs(allTokens)
-// 	fmt.Println("Vocab size:", len(vocab))
-// 	fmt.Println("Vocab list size:", len(vocabList))
+// 	fmt.Println("Loaded vectors:", len(vectors))
 
-// 	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-// 	rows, cols := tdm.Dims()
+// 	// 3. Convert vectors → matrix X (d x N)
+// 	X := algeo.VectorsToMatrix(vectors)
+// 	fmt.Println("Data matrix size:", X.Rows(), "x", X.Cols())
 
-// 	fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
-// 	fmt.Printf("Token counts length: %v\n", len(tokenCounts))
-// 	fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
+// 	// 4. Run PCA
+// 	start := time.Now()
+// 	pca := algeo.NewPCAModel()
+// 	fmt.Println("Training PCA model...")
+// 	fmt.Println("(Computing eigendecomposition of 523x523 matrix")
+// 	if err := pca.Fit(X, 3, 1e-12, 100); err != nil {
+// 		panic(err)
+// 	}
 
-// 	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
-// 	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
+// 	// 5. Pick first image vector and transform/reconstruct
+// 	y, err := pca.Transform(vectors[0])
+// 	if err != nil {
+// 		panic(err)
+// 	}
 
+// 	xrec, err := pca.InverseTransform(y)
+// 	if err != nil {
+// 		panic(err)
+// 	}
+
+// 	elapsed := time.Since(start)
+
+// 	fmt.Println("PCA training finished in:", elapsed)
+
+// 	fmt.Println("Mean dimension:", len(pca.Mean))
+// 	fmt.Println("Eigenvector matrix Uk size:", pca.Uk.RawMatrix().Rows, "x", pca.Uk.RawMatrix().Cols)
+// 	fmt.Println("Example PCA projection length:", len(y))
+// 	fmt.Println("Example reconstruction length:", len(xrec))
 // }
+
+func main() {
+	mapper, err := preprocess.LoadMapper("data/mapper.json")
+	if err != nil {
+		panic(err)
+	}
+
+	start := time.Now()
+
+	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+
+	vocab, vocabList := preprocess.BuildVocabs(allTokens)
+	fmt.Println("Vocab size:", len(vocab))
+	fmt.Println("Vocab list size:", len(vocabList))
+
+	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
+	rows, cols := tdm.Dims()
+
+	fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
+	fmt.Printf("Token counts length: %v\n", len(tokenCounts))
+	fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
+
+	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
+
+	tf_idf_svd, err := algeo.ComputeSVD(algeo.Matrix{&tf_idf}, 1e-12, 100, 50)
+	if err != nil {
+		panic(err)
+	}
+	docrep := algeo.DocumentRepresentation(tf_idf_svd)
+	fmt.Printf("Document representation size: %d x %d\n", docrep.RawMatrix().Rows, docrep.RawMatrix().Cols)
+
+	docNorm := algeo.NormalizeDocument(docrep)
+	fmt.Printf("Normalized document representation size: %d x %d\n", docNorm.RawMatrix().Rows, docNorm.RawMatrix().Cols)
+
+	fmt.Printf("Total preprocessing time: %v\n", time.Since(start))
+}

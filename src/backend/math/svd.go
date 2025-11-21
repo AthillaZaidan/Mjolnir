@@ -17,6 +17,7 @@ type SVDResult struct {
 	U  *mat.Dense
 	Z  []float64 // We store singular values as just a slice, as we won't need the diagonal matrix.
 	Vt *mat.Dense
+	k  int
 }
 
 // gramSchmidtColumns orthonormalizes first k columns of A using Modified Gram-Schmidt
@@ -99,7 +100,7 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 	t2 := time.Now()
 	U := mat.NewDense(d, r, nil)
 	U.Mul(X.M, Vmat)
-	fmt.Printf("  [SVD] U = X * V[:,%d] multiplication: %v\n", r, time.Since(t2))
+	fmt.Printf("  [SVD] U = X * V[:%d] multiplication: %v\n", r, time.Since(t2))
 
 	// Scale columns by 1/sigma-i using raw data access
 	rawU := U.RawMatrix()
@@ -146,5 +147,5 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 	VTrans := mat.DenseCopyOf(Vmat.T())
 
 	fmt.Printf("  [SVD] Total SVD time: %v\n", time.Since(start))
-	return &SVDResult{U: U, Z: Z, Vt: VTrans}, nil
+	return &SVDResult{U: U, Z: Z, Vt: VTrans, k: k}, nil
 }
