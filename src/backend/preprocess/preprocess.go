@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"gonum.org/v1/gonum/mat"
 )
 
 func LoadCoverAsVector(basePath string, relPath string) ([]float64, error) {
@@ -64,12 +66,13 @@ func TokenizeTxt(txt string) []string {
 	return cleaned
 }
 
-func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, error) {
+func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, []int) {
 	start := time.Now()
 
 	allTokens := [][]string{}
+	tokenCounts := []int{}
+
 	count := 0
-	
 
 	for _, entry := range mapper {
 		txt, err := LoadText(filepath.Join(basePath, entry.Txt))
@@ -79,13 +82,15 @@ func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, error) {
 
 		processed := TokenizeTxt(txt)
 		allTokens = append(allTokens, processed)
+		tokenCounts = append(tokenCounts, len(processed))
+		fmt.Println("Processed text:", entry.Txt, "tokens:", len(processed))
 		count++
 	}
 
 	elapsed := time.Since(start)
 	fmt.Printf("Processed %d allTokens in %v\n", count, elapsed)
 
-	return allTokens, nil
+	return allTokens, tokenCounts
 }
 
 func BuildVocabs(allTokens [][]string) (map[string]int, []string) {
@@ -109,17 +114,14 @@ func BuildVocabs(allTokens [][]string) (map[string]int, []string) {
 }
 
 // Matrix size is m x n, m = vocabs and n = documents
-func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) [][]float64 {
+func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.Dense, []int) {
 	m := len(vocab)
 	n := len(allTokens)
 
 	start := time.Now()
-	
+
 	data := make([]float64, m*n)
-	A := make([][]float64, m)
-	for i := range A {
-		A[i] = data[i*n : (i+1)*n] // Slice into contiguous block
-	}
+	docFreq := make([]int, m) 
 
 	for j, tokens := range allTokens {
 		freq := make(map[string]int, len(tokens)/2)
@@ -130,12 +132,16 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) [][]flo
 
 		for token, count := range freq {
 			if row, exists := vocab[token]; exists {
-				A[row][j] = float64(count)
+				data[row*n+j] = float64(count)
+				docFreq[row]++ 
 			}
 		}
 	}
 
+	// save as gonum matrix
+	A := mat.NewDense(m, n, data)
+
 	elapsed := time.Since(start)
 	fmt.Printf("Built term-document matrix in %v\n", elapsed)
-	return A
+	return A, docFreq
 }

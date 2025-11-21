@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	algeo "mjolnir-backend/math"
 	preprocess "mjolnir-backend/preprocess"
 )
 
@@ -55,24 +56,24 @@ import (
 // }
 
 func main() {
-	// 1. Load mapper.json
 	mapper, err := preprocess.LoadMapper("data/mapper.json")
 	if err != nil {
 		panic(err)
 	}
 
-	vocab := map[string]int{}
-	vocabList := []string{}
+	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
 
-	allTokens, err := preprocess.ProcessAllTexts(mapper, "data")
-	if err != nil {
-		panic(err)
-	}
-
-	vocab, vocabList = preprocess.BuildVocabs(allTokens)
+	vocab, vocabList := preprocess.BuildVocabs(allTokens)
 	fmt.Println("Vocab size:", len(vocab))
 	fmt.Println("Vocab list size:", len(vocabList))
 
-	tdm := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-	fmt.Println("Term-Document Matrix size:", len(tdm), "x", len(tdm[0]))
+	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
+	rows, cols := tdm.Dims()
+
+	fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
+	fmt.Printf("Token counts length: %v\n", len(tokenCounts))
+	fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
+
+	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
 }
