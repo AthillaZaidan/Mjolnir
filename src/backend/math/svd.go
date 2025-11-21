@@ -75,10 +75,11 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 	XtX.Mul(&Xt, X.M)
 	fmt.Printf("  [SVD] X^T * X computation: %v\n", time.Since(t0))
 
-	// eigen-decompose XtX (N x N)
+	// eigen-decompose XtX (N x k)
 	t1 := time.Now()
-	vals, Vmat := QREigenDecomposition(Matrix{&XtX}, eps, maxIter)
+	vals, Vmat := QREigenDecomposition(Matrix{&XtX}, eps, maxIter, k)
 	fmt.Printf("  [SVD] Eigendecomposition: %v\n", time.Since(t1))
+
 	// vals are lambda-i, round to 0
 	for i := range vals {
 		if vals[i] < 0 && math.Abs(vals[i]) < 1e-12 {
@@ -86,8 +87,9 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 		}
 	}
 
-	// singular values sigma-i= sqrt(lambda-i)
-	r := N
+	r := len(vals)
+	fmt.Printf("  [SVD] Computing rank-%d decomposition\n", r)
+
 	Z := make([]float64, r)
 	for i := 0; i < r; i++ {
 		Z[i] = math.Sqrt(math.Max(0, vals[i]))
@@ -97,49 +99,51 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 	t2 := time.Now()
 	U := mat.NewDense(d, r, nil)
 	U.Mul(X.M, Vmat)
-	fmt.Printf("  [SVD] U = X * V multiplication: %v\n", time.Since(t2))
+	fmt.Printf("  [SVD] U = X * V[:,%d] multiplication: %v\n", r, time.Since(t2))
 
-	// Scale columns by 1/sigma-i
+	// Scale columns by 1/sigma-i using raw data access
+	rawU := U.RawMatrix()
 	for i := 0; i < r; i++ {
 		if Z[i] > 1e-12 {
 			invSigma := 1.0 / Z[i]
-			for k := 0; k < d; k++ {
-				U.Set(k, i, U.At(k, i)*invSigma)
+			for row := 0; row < d; row++ {
+				idx := row*rawU.Stride + i
+				rawU.Data[idx] *= invSigma
 			}
 		} else {
 			// singular value zero: set column to zero
-			for k := 0; k < d; k++ {
-				U.Set(k, i, 0.0)
+			for row := 0; row < d; row++ {
+				rawU.Data[row*rawU.Stride+i] = 0.0
 			}
 		}
 	}
 
-	// Orthonormalize top k columns using Gram-Schmidt for numerical stability
 	t3 := time.Now()
-	if k > 0 && k <= r {
-		fmt.Printf("  [SVD] Running Gram-Schmidt on top %d columns...\n", k)
+	needsGS := false
+
+	if r > 1 {
+		// check orthogonality
+		col0 := mat.NewVecDense(d, nil)
+		col1 := mat.NewVecDense(d, nil)
+		mat.Col(col0.RawVector().Data, 0, U)
+		mat.Col(col1.RawVector().Data, 1, U)
+		dotProd := math.Abs(mat.Dot(col0, col1))
+		if dotProd > 1e-10 {
+			needsGS = true
+		}
+	}
+
+	if needsGS && r > 0 {
+		fmt.Printf("  [SVD] Running Gram-Schmidt on %d columns...\n", r)
 		Uwrap := Matrix{U}
-		gramSchmidtColumns(&Uwrap, k)
+		gramSchmidtColumns(&Uwrap, r)
 		fmt.Printf("  [SVD] Gram-Schmidt orthonormalization: %v\n", time.Since(t3))
 	} else {
-		fmt.Printf("  [SVD] Skipping Gram-Schmidt (k=%d, r=%d): %v\n", k, r, time.Since(t3))
+		fmt.Printf("  [SVD] Skipping Gram-Schmidt (already orthogonal): %v\n", time.Since(t3))
 	}
 
 	// return VT as mat.Dense (r x N) - transpose of Vmat
-	// If r == N, just transpose the whole matrix, otherwise extract and transpose
-	var VTrans *mat.Dense
-	if r == N {
-		VTrans = mat.DenseCopyOf(Vmat.T())
-	} else {
-		// Extract first r columns and transpose
-		Vout := mat.NewDense(N, r, nil)
-		for i := 0; i < N; i++ {
-			for j := 0; j < r; j++ {
-				Vout.Set(i, j, Vmat.At(i, j))
-			}
-		}
-		VTrans = mat.DenseCopyOf(Vout.T())
-	}
+	VTrans := mat.DenseCopyOf(Vmat.T())
 
 	fmt.Printf("  [SVD] Total SVD time: %v\n", time.Since(start))
 	return &SVDResult{U: U, Z: Z, Vt: VTrans}, nil

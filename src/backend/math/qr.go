@@ -106,11 +106,17 @@ func QRDecompose(A *mat.Dense) (*mat.Dense, *mat.Dense) {
 	return Q, R
 }
 
-// Computes eigenvalues + eigenvectors for symmetric matrices
-func QREigenDecomposition(A Matrix, eps float64, maxIter int) ([]float64, *mat.Dense) {
+// Computes top k eigenvalues + eigenvectors for symmetric matrices
+func QREigenDecomposition(A Matrix, eps float64, maxIter int, k int) ([]float64, *mat.Dense) {
 	start := time.Now()
 	n, _ := A.M.Dims()
 	Ak := mat.DenseCopyOf(A.M)
+
+	r := n
+	if k > 0 && k < n {
+		r = k
+		fmt.Printf("  [QR] Computing top %d eigenvalues (from %d)\n", r, n)
+	}
 
 	// Q_total accumulates eigenvectors
 	Q_total := mat.NewDense(n, n, nil)
@@ -166,17 +172,19 @@ func QREigenDecomposition(A Matrix, eps float64, maxIter int) ([]float64, *mat.D
 		return vals[idx[i]] > vals[idx[j]]
 	})
 
-	sortedVals := make([]float64, n)
-	V := mat.NewDense(n, n, nil)
+	// Only extract top r eigenvalues and eigenvectors
+	sortedVals := make([]float64, r)
+	V := mat.NewDense(n, r, nil)
 
-	// Reorder columns using gonum column views
-	for newIdx, oldIdx := range idx {
+	// Reorder columns using gonum column views - only top r
+	for newIdx := 0; newIdx < r; newIdx++ {
+		oldIdx := idx[newIdx]
 		sortedVals[newIdx] = vals[oldIdx]
 		// Copy column oldIdx to column newIdx
 		col := mat.Col(nil, oldIdx, Q_total)
 		V.SetCol(newIdx, col)
 	}
-	fmt.Printf("  [QR] Eigenvalue extraction and sorting: %v\n", time.Since(t0))
+	fmt.Printf("  [QR] Eigenvalue extraction and sorting (top %d): %v\n", r, time.Since(t0))
 	fmt.Printf("  [QR] Total QR eigendecomposition: %v\n", time.Since(start))
 
 	return sortedVals, V
