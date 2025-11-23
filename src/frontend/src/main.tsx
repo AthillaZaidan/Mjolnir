@@ -3,13 +3,16 @@ import "./style.css";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
 import { StrictMode } from "react";
 import AppBar from "./components/AppBar";
-import Home from "./pages/home";
+import Slides from "./pages/Slides";
+import GlassSlices from "./components/Glassmorphism";
+import { SearchProvider } from "./hooks/SearchProvider";
 
-function Layout() {
+export function Layout() {
   return (
-    <section className="pt-16">
+    <main className="relative">
+      <GlassSlices />
       <Outlet />
-    </section>
+    </main>
   );
 }
 
@@ -20,16 +23,17 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />,
+        element: <Slides />,
       },
-      { path: "/hello", element: <div>Hello</div> },
     ],
   },
 ]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AppBar />
-    <RouterProvider router={router} />
+    <SearchProvider>
+      <AppBar />
+      <RouterProvider router={router} />
+    </SearchProvider>
   </StrictMode>
 );
