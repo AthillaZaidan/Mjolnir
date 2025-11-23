@@ -5,9 +5,9 @@ import { StrictMode } from "react";
 import AppBar from "./components/AppBar";
 import Slides from "./pages/Slides";
 import GlassSlices from "./components/Glassmorphism";
-import { SearchProvider } from "./hooks/useSearch";
+import { SearchProvider } from "./hooks/SearchProvider";
 
-function Layout() {
+export function Layout() {
   return (
     <main className="relative">
       <GlassSlices />
