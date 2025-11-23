@@ -18,7 +18,7 @@ body {
 }
 
 .bg-glass {
-  @apply bg-clip-padding backdrop-blur border-b border-gray-800/5 bg-gray-100/0;
+  @apply bg-clip-padding backdrop-blur border-b border-gray-800/5 shadow rounded-xl bg-white/10;
 }
 
 section > * {

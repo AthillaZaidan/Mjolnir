@@ -1,7 +1,48 @@
+import { useSearch } from "../hooks/useSearch";
+import { Search } from "lucide-react";
+
+const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
+
 export default function AppBar() {
+  const { query, setQuery } = useSearch();
+
+  const handleSlide = (i: number) => {
+    window.dispatchEvent(new CustomEvent("slides", { detail: i }));
+  };
+
   return (
-    <div className="fixed top-0 h-16 bg-amber-100 w-full flex items-center">
-      <img src="/logo.webp" alt="Mjolnir" className="h-14 w-14" />
+    <div className="fixed top-0 z-50 flex h-16 w-full items-center justify-between gap-4 px-4 backdrop-blur">
+      <img src="/logo.webp" alt="Mjolnir" className="h-14 w-14 max-md:hidden" />
+      <div className="pointer-events-none fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 px-3 lg:max-w-md">
+        <div className="pointer-events-auto w-full px-3">
+          <div className="relative text-white">
+            <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
+              <Search className="h-4 w-4" />
+            </div>
+            <input
+              type="search"
+              id="search"
+              className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-24 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none backdrop-blur-sm"
+              placeholder="Search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+      <ul className="flex items-center gap-2 max-lg:hidden">
+        {menu.map((item, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              onClick={() => handleSlide(i)}
+              className="rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition active:scale-95"
+            >
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
