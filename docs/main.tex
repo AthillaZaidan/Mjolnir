@@ -64,37 +64,41 @@
 
 % ---------- Cover Page ----------
 \begin{document}
-\begin{titlepage}
-  \centering
-  \vspace*{1cm}
-  {\Large \textbf{\Judul}\par}
-  \vspace{0.8cm}
-  {\large \textbf{\Subjudul}\par}
-  \vspace{2.2cm}
-  \includegraphics[height=5cm\textwidth]{cover-foto.png}\\[0.8cm]
-  \vspace{1.2cm}
-  \textbf{Disusun oleh}\\[0.3em]
-  \textbf{\Kelompok}\\[0.5em]
-  \begin{tabular}{@{}ll@{}}
-  Jason Edward Salim        & (13524034)\\
-  Nicholas Wise Saragih     & (13524037)\\
-  Athilla Zaidan Zidna Fann & (13524068))\\
-  \end{tabular}
 
-  \vfill
-  {\Prodi\\\Sekolah\\\Institusi\\\Tahun\par}
+\begin{titlepage}
+    \begin{center}
+        
+    {\Huge \textbf{Laporan Tugas Besar 2}}\\[0.5cm]
+    {\Large \textsc{IF2123 Aljabar Linier dan Geometri}}\\[0.2cm]
+    {\large \textsc{EigenPustaka: Sistem Perpustakaan Digital dengan Rekomendasi Semantik dan Pencarian Visual Berbasis SVD}}\\[0.2cm]
+    {\large \textsc{Semester I Tahun 2025/2026}}\\[2cm]
+        
+        \vspace{0.5cm}
+      
+        
+    {\large \textbf{Disusun oleh:}}\\[0.2cm]
+    {\large
+    \textbf{Mjolnir} \\[0.2cm]
+    Jason Edward Salim (13524034)\\
+    Nicholas Wise Saragih Sumbayak (13524037)\\
+    Athilla Zaidan Zidna Fann (13524068)\\
+    }
+    
+    \vfill
+
+    {\large \textsc{Laboratorium Ilmu dan Rekayasa Komputasi}}\\[0.2cm]
+    {\large \textsc{Program Studi Teknik Informatika}}\\[0.2cm]
+    {\large \textsc{Sekolah Teknik Elektro dan Informatika}}\\[0.2cm]
+    {\large \textsc{Institut Teknologi Bandung}}\\
+    
+    \end{center}
 \end{titlepage}
 
 \tableofcontents
 \newpage
 
-% ==================================================
-% BAB I -- PENDAHULUAN
-% ==================================================
-\section*{BAB I \quad PENDAHULUAN}
-\addcontentsline{toc}{section}{BAB I \quad PENDAHULUAN}
-
-\subsection*{1.1 Latar Belakang Masalah}
+\section{Pendahuluan}
+\subsection{1.1 Latar Belakang Masalah}
 \addcontentsline{toc}{subsection}{1.1 Latar Belakang Masalah}
 Di era transformasi digital, kebutuhan akan aplikasi pencarian dan rekomendasi buku berbasis teknologi semakin krusial, khususnya untuk menunjang aktivitas akademik dan eksplorasi literasi mahasiswa. Tugas Besar 2 IF2123 Aljabar Linier dan Geometri mengusung pengembangan sebuah sistem perpustakaan cerdas yang diberi nama \textbf{Mjolnir}, memanfaatkan kekuatan metode-metode unggulan pada aljabar linier modern.
 
@@ -104,7 +108,7 @@ Sistem ini memungkinkan pencarian buku menggunakan \textit{query} berupa citra s
 
 Diharapkan, \textbf{Mjolnir} dapat menjawab tantangan efisiensi dan akurasi dalam pencarian referensi akademik, sekaligus memberikan pengalaman interaktif serta cerdas dalam menjelajahi dunia literasi kampus secara daring dan progresif.
 
-\subsection*{1.2 Spesifikasi Umum Program}
+\subsection{1.2 Spesifikasi Umum Program}
 \addcontentsline{toc}{subsection}{1.2 Spesifikasi Umum Program}
 
 Program yang dikembangkan pada Tugas Besar II IF2123 adalah aplikasi perpustakaan digital \textbf{Mjolnir} berbasis web yang mengintegrasikan teknik \textit{image retrieval} dan \textit{document recommendation} menggunakan Principal Component Analysis (PCA), Latent Semantic Analysis (LSA), serta Singular Value Decomposition (SVD). Berikut adalah seluruh fitur utama dan bonus yang wajib dan dapat diimplementasikan dalam sistem ini.
