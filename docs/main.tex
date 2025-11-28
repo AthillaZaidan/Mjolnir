@@ -1,0 +1,141 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{indentfirst}
+\usepackage{longtable}
+\usepackage{array}
+
+
+% -------- Paragraph formatting (spec-like) --------
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+
+% -------- Links black (clean spec look) --------
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=black, citecolor=black}
+
+% -------- Listings --------
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  tabsize=2,
+  showstringspaces=false,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  xleftmargin=2em,
+  framexleftmargin=1.5em
+}
+
+% -------- Header/Footer --------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{IF2123 -- Aljabar Linier dan Geometri}
+\rhead{\thepage}
+
+% ---------- Macros: isi identitas di sini ----------
+\newcommand{\Judul}{LAPORAN TUGAS BESAR II\\IF2123 ALJABAR LINIER DAN GEOMETRI}
+\newcommand{\Subjudul}{Mjolnir: Sistem Perpustakaan Digital dengan Rekomendasi Semantik dan Pencarian Visual Berbasis SVD}
+\newcommand{\Kelompok}{Mjolnir}
+\newcommand{\AnggotaA}{Jason Edward Salim(13524034)}
+\newcommand{\AnggotaB}{Nicholas Wise Saragih(13524037)}
+\newcommand{\AnggotaC}{Athilla Zaidan Zidna Fann(13524068)}
+\newcommand{\Prodi}{Program Studi Teknik Informatika}
+\newcommand{\Sekolah}{Sekolah Teknik Elektro dan Informatika}
+\newcommand{\Institusi}{Institut Teknologi Bandung}
+\newcommand{\Tahun}{2025}
+
+% ---------- Cover Page ----------
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        
+    {\Huge \textbf{Laporan Tugas Besar 2}}\\[0.5cm]
+    {\Large \textsc{IF2123 Aljabar Linier dan Geometri}}\\[0.2cm]
+    {\large \textsc{EigenPustaka: Sistem Perpustakaan Digital dengan Rekomendasi Semantik dan Pencarian Visual Berbasis SVD}}\\[0.2cm]
+    {\large \textsc{Semester I Tahun 2025/2026}}\\[2cm]
+        
+        \vspace{0.5cm}
+      
+        
+    {\large \textbf{Disusun oleh:}}\\[0.2cm]
+    {\large
+    \textbf{Mjolnir} \\[0.2cm]
+    Jason Edward Salim (13524034)\\
+    Nicholas Wise Saragih Sumbayak (13524037)\\
+    Athilla Zaidan Zidna Fann (13524068)\\
+    }
+    
+    \vfill
+
+    {\large \textsc{Laboratorium Ilmu dan Rekayasa Komputasi}}\\[0.2cm]
+    {\large \textsc{Program Studi Teknik Informatika}}\\[0.2cm]
+    {\large \textsc{Sekolah Teknik Elektro dan Informatika}}\\[0.2cm]
+    {\large \textsc{Institut Teknologi Bandung}}\\
+    
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Pendahuluan}
+\subsection{1.1 Latar Belakang Masalah}
+\addcontentsline{toc}{subsection}{1.1 Latar Belakang Masalah}
+Di era transformasi digital, kebutuhan akan aplikasi pencarian dan rekomendasi buku berbasis teknologi semakin krusial, khususnya untuk menunjang aktivitas akademik dan eksplorasi literasi mahasiswa. Tugas Besar 2 IF2123 Aljabar Linier dan Geometri mengusung pengembangan sebuah sistem perpustakaan cerdas yang diberi nama \textbf{Mjolnir}, memanfaatkan kekuatan metode-metode unggulan pada aljabar linier modern.
+
+\textbf{Mjolnir} hadir sebagai solusi terhadap keterbatasan sistem pencarian konvensional yang berbasis pencocokan kata kunci atau penelusuran manual dengan mengintegrasikan \textit{Computer Vision} dan \textit{Natural Language Processing} berbasis \textbf{Principal Component Analysis (PCA)} serta \textbf{Latent Semantic Analysis (LSA)}, keduanya direalisasikan melalui teknik dekomposisi matriks \textbf{Singular Value Decomposition (SVD)}.
+
+Sistem ini memungkinkan pencarian buku menggunakan \textit{query} berupa citra sampul (\textit{cover image retrieval}) maupun teks judul, serta memberikan rekomendasi berbasis pemahaman semantik mendalam menggunakan analisis matriks term-document dari koleksi pustaka. Dengan pendekatan ini, fitur-fitur utama seperti deteksi kemiripan visual, pemeringkatan relevansi semantik, dan sistem rekomendasi otomatis dapat diimplementasikan dengan presisi tinggi. 
+
+Diharapkan, \textbf{Mjolnir} dapat menjawab tantangan efisiensi dan akurasi dalam pencarian referensi akademik, sekaligus memberikan pengalaman interaktif serta cerdas dalam menjelajahi dunia literasi kampus secara daring dan progresif.
+
+\subsection{1.2 Spesifikasi Umum Program}
+\addcontentsline{toc}{subsection}{1.2 Spesifikasi Umum Program}
+
+Program yang dikembangkan pada Tugas Besar II IF2123 adalah aplikasi perpustakaan digital \textbf{Mjolnir} berbasis web yang mengintegrasikan teknik \textit{image retrieval} dan \textit{document recommendation} menggunakan Principal Component Analysis (PCA), Latent Semantic Analysis (LSA), serta Singular Value Decomposition (SVD). Berikut adalah seluruh fitur utama dan bonus yang wajib dan dapat diimplementasikan dalam sistem ini.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Menampilkan daftar buku beserta paginasi dari dataset (\(\sim\) 542 buku, judul dan isi \texttt{.txt}, sampul \texttt{.jpg}).
+  \item Pencarian buku menggunakan:
+    \begin{itemize}
+      \item \textbf{Query teks} (judul): substring matching, hasil ditampilkan berdasarkan relevansi dan paginasi.
+      \item \textbf{Query gambar} (sampul): upload gambar, sistem mencari buku dengan kemiripan visual tertinggi berdasarkan PCA dan SVD.
+      \item \textbf{Search by Document} (bonus): pengguna mengunggah file teks (\texttt{.txt}), sistem melakukan pencocokan dan rekomendasi menggunakan LSA dan TF-IDF.
+    \end{itemize}
+  \item Halaman detail buku berisi konten buku lengkap serta rekomendasi lima buku lain paling relevan berdasarkan analisis semantik LSA.
+  \item Pemrosesan dataset (preprocessing dan indexing PCA/LSA/SVD) dilakukan saat inisialisasi untuk efisiensi.
+  \item Error handling yang informatif di seluruh fitur, baik backend maupun frontend.
+  \item Implementasi algoritma matriks lanjutan (eigenvalue, eigenvector, SVD, LSA) secara mandiri, tanpa pustaka eksternal khusus operasi tersebut.
+  \item Input dapat dilakukan melalui:
+    \begin{itemize}
+      \item \textbf{Form pencarian} pada aplikasi web: upload gambar .jpg atau kata kunci.
+      \item \textbf{File upload}: unggah file .txt (dokumen teks) atau .jpg (gambar sampul).
+    \end{itemize}
+  \item Penggunaan Docker.
+  \item Desain UI modern, responsif, dan ramah pengguna, mendukung \textit{Night Mode}.
+  \item Performa optimal, backend dibuat dengan menggunakan bahasa pemrograman Go.
+  \item Video pengenalan program berdurasi maksimal 15 menit berisi penjelasan fitur dan demo aplikasi.
+  \item Penulisan laporan menggunakan \LaTeX, dengan file source (\textit{main.tex}) dicantumkan di Repository Github.
+\end{enumerate}
+
+
+\end{document}
