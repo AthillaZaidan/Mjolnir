@@ -6,6 +6,7 @@ import (
 	"mjolnir-backend/preprocess"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 // func main() {
@@ -140,6 +141,7 @@ func main() {
 		// }
 		limit := 10
 		offset := 0
+		query := ""
 
 		if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
 			if parse, err := strconv.Atoi(limitStr); err == nil && parse > 0 {
@@ -153,7 +155,20 @@ func main() {
 			}
 		}
 
-		total := len(books)
+		filtered := books
+
+		if queryStr := strings.TrimSpace(r.URL.Query().Get("query")); queryStr != "" {
+			query = strings.ToLower(queryStr)
+			temp := make([]Book, 0, len(books))
+			for _, book := range books {
+				if strings.Contains(strings.ToLower(book.Title), query) {
+					temp = append(temp, book)
+				}
+			}
+			filtered = temp
+		}
+
+		total := len(filtered)
 		if offset >= total {
 			offset = 0
 		}
@@ -164,11 +179,11 @@ func main() {
 			end = total
 		}
 
-		paginatedBooks := books[offset:end]
+		paginated := filtered[offset:end]
 
 		response := BooksResponse{
 			Status:  "success",
-			Results: paginatedBooks,
+			Results: paginated,
 			Total:   total,
 			Limit:   limit,
 			Offset:  offset,
