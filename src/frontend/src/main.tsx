@@ -11,10 +11,12 @@ import AppBar from "./components/AppBar";
 import Slides from "./pages/Slides";
 import GlassSlices from "./components/Glassmorphism";
 import { SearchProvider } from "./hooks/SearchProvider";
+import Book from "./pages/Book";
 
 export function Layout() {
   return (
     <main className="relative">
+      <AppBar />
       <GlassSlices />
       <Outlet />
     </main>
@@ -31,6 +33,10 @@ const router = createBrowserRouter([
         path: "/",
         element: <Slides />,
       },
+      {
+        path: "/books/:id",
+        element: <Book />,
+      },
     ],
   },
 ]);
@@ -38,7 +44,6 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <SearchProvider>
-      <AppBar />
       <RouterProvider router={router} />
     </SearchProvider>
   </StrictMode>

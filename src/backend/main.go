@@ -120,14 +120,16 @@ func main() {
         })
     }
 
+	fs := http.FileServer(http.Dir("data"))
 	http.Handle("/data/", http.StripPrefix("/data/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173, *")
-		w.Header().Set("Access-Control-Allow-Methods", "GET")
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		http.FileServer(http.Dir("data")).ServeHTTP(w, r)
+		fs.ServeHTTP(w, r)
 	})))
 
 	http.HandleFunc("/books", func(w http.ResponseWriter, r *http.Request) {
