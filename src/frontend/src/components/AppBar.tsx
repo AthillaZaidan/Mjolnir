@@ -25,7 +25,10 @@ export default function AppBar() {
               className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none backdrop-blur-sm"
               placeholder="Search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                handleSlide(1);
+              }}
             />
           </div>
         </div>
