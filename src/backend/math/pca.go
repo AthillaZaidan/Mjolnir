@@ -9,11 +9,13 @@ import (
 )
 
 type PCAModel struct {
-	Mean []float64  // mean vector (length d)
-	Uk   *mat.Dense // top‐k left singular vectors (d x k)
-	Zk   []float64  // top‐k singular values
-	K    int        // reduced dimension
-	D    int        // original dimension
+	Mean      []float64   // mean vector (length d)
+	Uk        *mat.Dense  // top‐k left singular vectors (d x k)
+	Zk        []float64   // top‐k singular values
+	K         int         // reduced dimension
+	D         int         // original dimension
+	ImageVecs [][]float64 // coefficient vectors for all images in dataset (N x k)
+	ImageIDs  []string    // image IDs corresponding to ImageVecs
 }
 
 // Constructor
@@ -54,7 +56,7 @@ func centralizeData(X Matrix) ([]float64, Matrix) {
 	return mean, Xc
 }
 
-// Fit PCA model using QR Eigendecomposition SVD
+// Fit PCA model using Power Iteration Eigendecomposition SVD
 func (p *PCAModel) Fit(X Matrix, k int, eps float64, maxIter int) error {
 	start := time.Now()
 	d, N := X.M.Dims()
@@ -93,6 +95,23 @@ func (p *PCAModel) Fit(X Matrix, k int, eps float64, maxIter int) error {
 		p.Zk[i] = svd.Z[i]
 	}
 
+	// Precompute coefficient vectors for all training images
+	// C = Uk^T × Xc (k x N matrix)
+	t2 := time.Now()
+	fmt.Println("[PCA] Computing coefficient vectors for all images...")
+	var C mat.Dense
+	C.Mul(p.Uk.T(), Xc.M)
+
+	// Store as slice of vectors (N vectors, each of length k)
+	p.ImageVecs = make([][]float64, N)
+	for i := 0; i < N; i++ {
+		p.ImageVecs[i] = make([]float64, k)
+		for j := 0; j < k; j++ {
+			p.ImageVecs[i][j] = C.At(j, i)
+		}
+	}
+	fmt.Printf("[PCA] Coefficient computation: %v\n", time.Since(t2))
+
 	fmt.Printf("[PCA] Total PCA.Fit time: %v\n", time.Since(start))
 	return nil
 }
@@ -122,22 +141,78 @@ func (p *PCAModel) Transform(x []float64) ([]float64, error) {
 	return y, nil
 }
 
-// Reverse projection y → x
-func (p *PCAModel) InverseTransform(y []float64) ([]float64, error) {
-	if len(y) != p.K {
-		return nil, errors.New("wrong PCA vector size")
+// SetImageIDs stores the image IDs corresponding to the training data
+func (p *PCAModel) SetImageIDs(ids []string) error {
+	if len(ids) != len(p.ImageVecs) {
+		return errors.New("number of IDs must match number of training images")
+	}
+	p.ImageIDs = ids
+	return nil
+}
+
+// ComputeImageSimilarity computes cosine similarity between query image and all training images
+func (p *PCAModel) ComputeImageSimilarity(queryImage []float64, topK int) ([]string, []float64, error) {
+	if len(queryImage) != p.D {
+		return nil, nil, errors.New("query image dimension does not match model")
 	}
 
-	// x = Uk * y + mean  (use gonum matrix-vector multiplication)
-	yVec := mat.NewVecDense(p.K, y)
-	var xVec mat.VecDense
-	xVec.MulVec(p.Uk, yVec)
-
-	// Add mean
-	x := make([]float64, p.D)
-	for i := 0; i < p.D; i++ {
-		x[i] = xVec.AtVec(i) + p.Mean[i]
+	// Compute coefficients for query image: Cq = Uk^T × (x - mean)
+	cq, err := p.Transform(queryImage)
+	if err != nil {
+		return nil, nil, err
 	}
 
-	return x, nil
+	queryVec := Vector(cq)
+	if Norm(queryVec) < 1e-12 {
+		return nil, nil, errors.New("query vector has zero norm")
+	}
+
+	// Compute cosine similarity with all training images
+	N := len(p.ImageVecs)
+	similarities := make([]float64, N)
+
+	for i := 0; i < N; i++ {
+		trainVec := Vector(p.ImageVecs[i])
+
+		if Norm(trainVec) > 1e-12 {
+			similarities[i] = CosineSimilarity(queryVec, trainVec)
+		} else {
+			similarities[i] = 0.0
+		}
+	}
+
+	// Create index-similarity pairs
+	type pair struct {
+		idx int
+		sim float64
+	}
+	pairs := make([]pair, N)
+	for i := 0; i < N; i++ {
+		pairs[i] = pair{i, similarities[i]}
+	}
+
+	// Sort by similarity (descending)
+	for i := 0; i < len(pairs); i++ {
+		for j := i + 1; j < len(pairs); j++ {
+			if pairs[j].sim > pairs[i].sim {
+				pairs[i], pairs[j] = pairs[j], pairs[i]
+			}
+		}
+	}
+
+	if topK > N {
+		topK = N
+	}
+	resultIDs := make([]string, topK)
+	resultSims := make([]float64, topK)
+	for i := 0; i < topK; i++ {
+		if len(p.ImageIDs) > 0 {
+			resultIDs[i] = p.ImageIDs[pairs[i].idx]
+		} else {
+			resultIDs[i] = fmt.Sprintf("image_%d", pairs[i].idx)
+		}
+		resultSims[i] = pairs[i].sim
+	}
+
+	return resultIDs, resultSims, nil
 }

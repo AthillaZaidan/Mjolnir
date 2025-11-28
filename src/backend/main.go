@@ -8,125 +8,135 @@ import (
 )
 
 func main() {
-	// 1. Load mapper.json
+	// Load mapper once for both tests
 	mapper, err := preprocess.LoadMapper("data/mapper.json")
 	if err != nil {
 		panic(err)
 	}
+	fmt.Println("PCA Test")
 
-	// 2. Process all covers → [][]float64
+	// Process all covers → [][]float64
 	vectors, err := preprocess.ProcessAllCovers(mapper, "data")
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Println("Loaded vectors:", len(vectors))
+	fmt.Printf("Loaded %d image vectors\n", len(vectors))
 
-	// 3. Convert vectors → matrix X (d x N)
+	// Extract image IDs in same order as vectors
+	imageIDs := make([]string, 0, len(mapper))
+	for id := range mapper {
+		imageIDs = append(imageIDs, id)
+	}
+
+	// Convert vectors → matrix X (d x N)
 	X := algeo.VectorsToMatrix(vectors)
-	fmt.Println("Data matrix size:", X.Rows(), "x", X.Cols())
+	fmt.Printf("Data matrix size: %d × %d\n", X.Rows(), X.Cols())
 
-	// 4. Run PCA
-	start := time.Now()
+	// Run PCA
+	startPCA := time.Now()
 	pca := algeo.NewPCAModel()
-	fmt.Println("Training PCA model...")
-	fmt.Println("(Computing eigendecomposition of 523x523 matrix")
-	if err := pca.Fit(X, 15, 1e-12, 100); err != nil {
+	fmt.Println("\n=== Training PCA Model ===")
+	if err := pca.Fit(X, 50, 1e-12, 200); err != nil {
 		panic(err)
 	}
 
-	// 5. Pick first image vector and transform/reconstruct
-	y, err := pca.Transform(vectors[0])
+	elapsedPCA := time.Since(startPCA)
+	fmt.Printf("✓ PCA training completed in: %v\n", elapsedPCA)
+
+	// Set image IDs for the model
+	if err := pca.SetImageIDs(imageIDs); err != nil {
+		panic(err)
+	}
+	fmt.Printf("✓ Stored coefficient vectors for %d images\n", len(imageIDs))
+
+	// Test similarity search with first image
+	fmt.Println("\n=== Testing Image Similarity Search ===")
+	queryImage := vectors[0]
+	queryID := imageIDs[0]
+
+	fmt.Printf("Query image: %s (%s)\n", queryID, mapper[queryID].Title)
+
+	similarIDs, similarities, err := pca.ComputeImageSimilarity(queryImage, 5)
 	if err != nil {
 		panic(err)
 	}
 
-	xrec, err := pca.InverseTransform(y)
-	if err != nil {
+	fmt.Println("\nTop 5 most similar images:")
+	for i, id := range similarIDs {
+		title := "Unknown"
+		if entry, ok := mapper[id]; ok {
+			title = entry.Title
+		}
+		fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, title, id, similarities[i])
+	}
+
+	fmt.Println("\n=== PCA Summary ===")
+	fmt.Printf("✓ Processed %d images\n", len(vectors))
+	fmt.Printf("✓ Image dimensions: %d pixels\n", len(vectors[0]))
+	fmt.Printf("✓ Reduced to %d PCA components\n", pca.K)
+	fmt.Printf("✓ Total time: %v\n", elapsedPCA)
+
+	fmt.Println("LSA TEST")
+	startLSA := time.Now()
+
+	// Extract document IDs from mapper
+	docIDs := make([]string, 0, len(mapper))
+	for id := range mapper {
+		docIDs = append(docIDs, id)
+	}
+
+	fmt.Printf("Loaded %d documents\n", len(docIDs))
+
+	// Process all texts
+	fmt.Println("\n=== Processing Text Documents ===")
+	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+
+	// Build vocabulary
+	vocab, vocabList := preprocess.BuildVocabs(allTokens)
+	fmt.Printf("✓ Vocabulary size: %d unique terms\n", len(vocab))
+
+	// Build term-document matrix
+	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
+	rows, cols := tdm.Dims()
+	fmt.Printf("✓ Term-Document Matrix: %d terms × %d documents\n", rows, cols)
+
+	// Compute TF-IDF
+	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	fmt.Printf("✓ TF-IDF matrix computed\n")
+
+	// Train LSA model
+	fmt.Println("\n=== Training LSA Model ===")
+	lsa := algeo.NewLSAModel()
+	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
 		panic(err)
 	}
 
-	elapsed := time.Since(start)
+	elapsedLSA := time.Since(startLSA)
+	fmt.Printf("✓ LSA model trained successfully in %v\n", elapsedLSA)
+	fmt.Printf("✓ Reduced to %d latent semantic components\n", lsa.K)
 
-	fmt.Println("PCA training finished in:", elapsed)
+	// Test: Find similar documents to first document
+	fmt.Println("\nFinding Similar Documents")
+	firstDocID := docIDs[0]
+	fmt.Printf("Query: '%s'\n", mapper[firstDocID].Title)
 
-	fmt.Println("Mean dimension:", len(pca.Mean))
-	fmt.Println("Eigenvector matrix Uk size:", pca.Uk.RawMatrix().Rows, "x", pca.Uk.RawMatrix().Cols)
-	fmt.Println("Example PCA projection length:", len(y))
-	fmt.Println("Example reconstruction length:", len(xrec))
+	similarDocIDs, scores, ok := lsa.FindSimilarDocuments(firstDocID, 5)
+	if ok {
+		fmt.Println("\nTop 5 most similar documents:")
+		for i, id := range similarDocIDs {
+			fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, mapper[id].Title, id, scores[i])
+		}
+	}
+
+	fmt.Println("\nLSA Summary")
+	fmt.Printf("✓ Processed %d documents\n", len(docIDs))
+	fmt.Printf("✓ Vocabulary: %d unique terms\n", len(vocab))
+	fmt.Printf("✓ LSA dimensions: %d components\n", lsa.K)
+	fmt.Printf("✓ Total processing time: %v\n", elapsedLSA)
+
+	fmt.Printf("✓ Image processing (PCA): %v\n", elapsedPCA)
+	fmt.Printf("✓ Text processing (LSA): %v\n", elapsedLSA)
+	fmt.Printf("✓ Total execution time: %v\n", elapsedPCA+elapsedLSA)
+
 }
-
-// func main() {
-// 	mapper, err := preprocess.LoadMapper("data/mapper.json")
-// 	if err != nil {
-// 		panic(err)
-// 	}
-
-// 	start := time.Now()
-
-// 	// Extract document IDs from mapper
-// 	docIDs := make([]string, 0, len(mapper))
-// 	for id := range mapper {
-// 		docIDs = append(docIDs, id)
-// 	}
-// 	fmt.Printf("Loaded %d documents\n", len(docIDs))
-
-// 	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
-
-// 	vocab, vocabList := preprocess.BuildVocabs(allTokens)
-// 	fmt.Println("Vocab size:", len(vocab))
-// 	fmt.Println("Vocab list size:", len(vocabList))
-
-// 	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-// 	rows, cols := tdm.Dims()
-
-// 	fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
-// 	fmt.Printf("Token counts length: %v\n", len(tokenCounts))
-// 	fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
-
-// 	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
-// 	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
-
-// 	// Create and fit LSA model
-// 	lsa := algeo.NewLSAModel()
-// 	fmt.Println("\nTraining LSA model with k=50...")
-// 	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
-// 		panic(err)
-// 	}
-
-// 	fmt.Printf("LSA model trained successfully\n")
-// 	fmt.Printf("Document representation size: %d x %d\n", lsa.DocRep.RawMatrix().Rows, lsa.DocRep.RawMatrix().Cols)
-// 	fmt.Printf("Normalized document representation size: %d x %d\n", lsa.DocNorm.RawMatrix().Rows, lsa.DocNorm.RawMatrix().Cols)
-
-// 	// Test: Get vector for first document
-// 	firstDocID := docIDs[0]
-// 	vec, ok := lsa.GetDocumentVector(firstDocID)
-// 	if ok {
-// 		fmt.Printf("\nDocument '%s' (%s) LSA vector (first 5 dims): [", firstDocID, mapper[firstDocID].Title)
-// 		for i := 0; i < 5 && i < len(vec); i++ {
-// 			fmt.Printf("%.4f ", vec[i])
-// 		}
-// 		fmt.Println("...]")
-// 	}
-
-// 	// Test: Find similar documents
-// 	similarIDs, scores, ok := lsa.FindSimilarDocuments(firstDocID, 5)
-// 	if ok {
-// 		fmt.Printf("\nTop 5 documents similar to '%s':\n", mapper[firstDocID].Title)
-// 		for i, id := range similarIDs {
-// 			fmt.Printf("  %d. %s (ID: %s, similarity: %.4f)\n", i+1, mapper[id].Title, id, scores[i])
-// 		}
-// 	}
-
-// 	// Test: Compute similarity between two specific documents
-// 	if len(docIDs) >= 2 {
-// 		doc1, doc2 := docIDs[0], docIDs[1]
-// 		sim, ok := lsa.ComputeSimilarity(doc1, doc2)
-// 		if ok {
-// 			fmt.Printf("\nSimilarity between '%s' and '%s': %.4f\n",
-// 				mapper[doc1].Title, mapper[doc2].Title, sim)
-// 		}
-// 	}
-
-// 	fmt.Printf("\nTotal preprocessing time: %v\n", time.Since(start))
-// }
