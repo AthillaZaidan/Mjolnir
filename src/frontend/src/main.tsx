@@ -1,6 +1,11 @@
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+} from "react-router";
 import { StrictMode } from "react";
 import AppBar from "./components/AppBar";
 import Slides from "./pages/Slides";
@@ -20,6 +25,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     path: "/",
+    errorElement: <Navigate to={"/"} replace />,
     children: [
       {
         path: "/",

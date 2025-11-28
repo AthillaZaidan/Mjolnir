@@ -36,3 +36,11 @@ h2 {
 h3 {
   @apply text-4xl md:text-5xl lg:text-6xl font-semibold leading-snug;
 }
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

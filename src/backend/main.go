@@ -1,10 +1,11 @@
 package main
 
 import (
-	"fmt"
-	algeo "mjolnir-backend/math"
-	preprocess "mjolnir-backend/preprocess"
-	"time"
+	"encoding/json"
+	"log"
+	"mjolnir-backend/preprocess"
+	"net/http"
+	"strconv"
 )
 
 // func main() {
@@ -56,39 +57,129 @@ import (
 // 	fmt.Println("Example reconstruction length:", len(xrec))
 // }
 
+type Book struct {
+	ID    string `json:"id"`
+    Title string `json:"title"`
+    Cover string `json:"cover"`
+    Txt   string `json:"txt"`
+}
+
+type BooksResponse struct {
+    Status  string `json:"status"`
+    Results []Book `json:"results"`
+    Total   int    `json:"total"`
+    Limit   int    `json:"limit"`
+    Offset  int    `json:"offset"`
+}
+
+
 func main() {
 	mapper, err := preprocess.LoadMapper("data/mapper.json")
 	if err != nil {
 		panic(err)
 	}
 
-	start := time.Now()
+	// start := time.Now()
 
-	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+	// allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
 
-	vocab, vocabList := preprocess.BuildVocabs(allTokens)
-	fmt.Println("Vocab size:", len(vocab))
-	fmt.Println("Vocab list size:", len(vocabList))
+	// vocab, vocabList := preprocess.BuildVocabs(allTokens)
+	// fmt.Println("Vocab size:", len(vocab))
+	// fmt.Println("Vocab list size:", len(vocabList))
 
-	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-	rows, cols := tdm.Dims()
+	// tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
+	// rows, cols := tdm.Dims()
 
-	fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
-	fmt.Printf("Token counts length: %v\n", len(tokenCounts))
-	fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
+	// fmt.Printf("Term-Document Matrix size: %d x %d\n", rows, cols)
+	// fmt.Printf("Token counts length: %v\n", len(tokenCounts))
+	// fmt.Printf("Document frequency vector length: %v\n", len(docFreq))
 
-	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
-	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
+	// tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	// fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
 
-	tf_idf_svd, err := algeo.ComputeSVD(algeo.Matrix{&tf_idf}, 1e-12, 100, 50)
-	if err != nil {
-		panic(err)
-	}
-	docrep := algeo.DocumentRepresentation(tf_idf_svd)
-	fmt.Printf("Document representation size: %d x %d\n", docrep.RawMatrix().Rows, docrep.RawMatrix().Cols)
+	// tf_idf_svd, err := algeo.ComputeSVD(algeo.Matrix{&tf_idf}, 1e-12, 100, 50)
+	// if err != nil {
+	// 	panic(err)
+	// }
+	// docrep := algeo.DocumentRepresentation(tf_idf_svd)
+	// fmt.Printf("Document representation size: %d x %d\n", docrep.RawMatrix().Rows, docrep.RawMatrix().Cols)
 
-	docNorm := algeo.NormalizeDocument(docrep)
-	fmt.Printf("Normalized document representation size: %d x %d\n", docNorm.RawMatrix().Rows, docNorm.RawMatrix().Cols)
+	// docNorm := algeo.NormalizeDocument(docrep)
+	// fmt.Printf("Normalized document representation size: %d x %d\n", docNorm.RawMatrix().Rows, docNorm.RawMatrix().Cols)
 
-	fmt.Printf("Total preprocessing time: %v\n", time.Since(start))
+	// fmt.Printf("Total preprocessing time: %v\n", time.Since(start))
+
+	books := make([]Book, 0, len(mapper))
+	for id, book := range mapper {
+        books = append(books, Book{
+            ID:    id,
+            Title: book.Title,
+            Cover: book.Cover,
+            Txt:   book.Txt,
+        })
+    }
+
+	http.Handle("/data/", http.StripPrefix("/data/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173, *")
+		w.Header().Set("Access-Control-Allow-Methods", "GET")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		http.FileServer(http.Dir("data")).ServeHTTP(w, r)
+	})))
+
+	http.HandleFunc("/books", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		// http.ServeFile(w, r, "data/mapper.json")
+		// if err := json.NewEncoder(w).Encode(books); err != nil {
+		// 	log.Printf("Error: %v", err)
+		// }
+		limit := 10
+		offset := 0
+
+		if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
+			if parse, err := strconv.Atoi(limitStr); err == nil && parse > 0 {
+				limit = parse
+			}
+		}
+
+		if offsetStr := r.URL.Query().Get("offset"); offsetStr != "" {
+			if parse, err := strconv.Atoi(offsetStr); err == nil && parse >= 0 {
+				offset = parse
+			}
+		}
+
+		total := len(books)
+		if offset >= total {
+			offset = 0
+		}
+
+		
+		end := offset + limit
+		if end > total {
+			end = total
+		}
+
+		paginatedBooks := books[offset:end]
+
+		response := BooksResponse{
+			Status:  "success",
+			Results: paginatedBooks,
+			Total:   total,
+			Limit:   limit,
+			Offset:  offset,
+		}
+
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			log.Printf("Error: %v", err)
+			return
+		}
+	})
+	log.Println("listening on :8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
+
 }
