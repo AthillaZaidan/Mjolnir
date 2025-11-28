@@ -64,6 +64,13 @@ func main() {
 
 	start := time.Now()
 
+	// Extract document IDs from mapper
+	docIDs := make([]string, 0, len(mapper))
+	for id := range mapper {
+		docIDs = append(docIDs, id)
+	}
+	fmt.Printf("Loaded %d documents\n", len(docIDs))
+
 	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
 
 	vocab, vocabList := preprocess.BuildVocabs(allTokens)
@@ -80,15 +87,46 @@ func main() {
 	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
 	fmt.Printf("TF-IDF matrix size: %d x %d\n", tf_idf.RawMatrix().Rows, tf_idf.RawMatrix().Cols)
 
-	tf_idf_svd, err := algeo.ComputeSVD(algeo.Matrix{&tf_idf}, 1e-12, 100, 50)
-	if err != nil {
+	// Create and fit LSA model
+	lsa := algeo.NewLSAModel()
+	fmt.Println("\nTraining LSA model with k=50...")
+	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
 		panic(err)
 	}
-	docrep := algeo.DocumentRepresentation(tf_idf_svd)
-	fmt.Printf("Document representation size: %d x %d\n", docrep.RawMatrix().Rows, docrep.RawMatrix().Cols)
 
-	docNorm := algeo.NormalizeDocument(docrep)
-	fmt.Printf("Normalized document representation size: %d x %d\n", docNorm.RawMatrix().Rows, docNorm.RawMatrix().Cols)
+	fmt.Printf("LSA model trained successfully\n")
+	fmt.Printf("Document representation size: %d x %d\n", lsa.DocRep.RawMatrix().Rows, lsa.DocRep.RawMatrix().Cols)
+	fmt.Printf("Normalized document representation size: %d x %d\n", lsa.DocNorm.RawMatrix().Rows, lsa.DocNorm.RawMatrix().Cols)
 
-	fmt.Printf("Total preprocessing time: %v\n", time.Since(start))
+	// Test: Get vector for first document
+	firstDocID := docIDs[0]
+	vec, ok := lsa.GetDocumentVector(firstDocID)
+	if ok {
+		fmt.Printf("\nDocument '%s' (%s) LSA vector (first 5 dims): [", firstDocID, mapper[firstDocID].Title)
+		for i := 0; i < 5 && i < len(vec); i++ {
+			fmt.Printf("%.4f ", vec[i])
+		}
+		fmt.Println("...]")
+	}
+
+	// Test: Find similar documents
+	similarIDs, scores, ok := lsa.FindSimilarDocuments(firstDocID, 5)
+	if ok {
+		fmt.Printf("\nTop 5 documents similar to '%s':\n", mapper[firstDocID].Title)
+		for i, id := range similarIDs {
+			fmt.Printf("  %d. %s (ID: %s, similarity: %.4f)\n", i+1, mapper[id].Title, id, scores[i])
+		}
+	}
+
+	// Test: Compute similarity between two specific documents
+	if len(docIDs) >= 2 {
+		doc1, doc2 := docIDs[0], docIDs[1]
+		sim, ok := lsa.ComputeSimilarity(doc1, doc2)
+		if ok {
+			fmt.Printf("\nSimilarity between '%s' and '%s': %.4f\n",
+				mapper[doc1].Title, mapper[doc2].Title, sim)
+		}
+	}
+
+	fmt.Printf("\nTotal preprocessing time: %v\n", time.Since(start))
 }
