@@ -2,39 +2,11 @@ package preprocess
 
 import (
 	"fmt"
-	"image"
-	"image/jpeg"
-	"os"
 	"path/filepath"
 	"time"
 
 	"gonum.org/v1/gonum/mat"
 )
-
-func LoadCoverAsVector(basePath string, relPath string) ([]float64, error) {
-	full := filepath.Join(basePath, relPath)
-
-	f, err := os.Open(full)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-
-	img, err := jpeg.Decode(f)
-	if err != nil {
-		return nil, err
-	}
-
-	// Convert to Gray
-	gray := image.NewGray(img.Bounds())
-	for y := 0; y < img.Bounds().Dy(); y++ {
-		for x := 0; x < img.Bounds().Dx(); x++ {
-			gray.Set(x, y, img.At(x, y))
-		}
-	}
-
-	return FlattenGray(gray), nil
-}
 
 func ProcessAllCovers(mapper Mapper, basePath string) ([][]float64, error) {
 	start := time.Now()
@@ -43,7 +15,7 @@ func ProcessAllCovers(mapper Mapper, basePath string) ([][]float64, error) {
 	count := 0
 
 	for id, entry := range mapper {
-		vec, err := LoadCoverAsVector(basePath, entry.Cover)
+		vec, err := ProcessCoverImage(basePath, entry.Cover)
 		if err != nil {
 			fmt.Println("Failed:", id, err)
 			continue
@@ -121,7 +93,7 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.D
 	start := time.Now()
 
 	data := make([]float64, m*n)
-	docFreq := make([]int, m) 
+	docFreq := make([]int, m)
 
 	for j, tokens := range allTokens {
 		freq := make(map[string]int, len(tokens)/2)
@@ -133,7 +105,7 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.D
 		for token, count := range freq {
 			if row, exists := vocab[token]; exists {
 				data[row*n+j] = float64(count)
-				docFreq[row]++ 
+				docFreq[row]++
 			}
 		}
 	}
