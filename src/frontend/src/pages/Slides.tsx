@@ -25,7 +25,7 @@ export default function Slides() {
   }, [totalSlides]);
 
   return (
-    <div className="relative w-screen overflow-x-hidden">
+    <div className="relative w-screen overflow-hidden">
       <div
         className="flex h-full transition-transform duration-1500 ease-in-out"
         style={{ transform: `translateX(-${current * 100}vw)` }}
