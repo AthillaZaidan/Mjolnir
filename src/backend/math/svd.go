@@ -76,9 +76,12 @@ func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error) {
 	XtX.Mul(&Xt, X.M)
 	fmt.Printf("  [SVD] X^T * X computation: %v\n", time.Since(t0))
 
-	// eigen-decompose XtX (N x k)
+	// use power iteration
 	t1 := time.Now()
-	vals, Vmat := QREigenDecomposition(Matrix{&XtX}, eps, maxIter, k)
+	vals, Vmat, err := PowerIterationEigenDecomposition(Matrix{&XtX}, eps, maxIter, k)
+	if err != nil {
+		return nil, err
+	}
 	fmt.Printf("  [SVD] Eigendecomposition: %v\n", time.Since(t1))
 
 	// vals are lambda-i, round to 0
