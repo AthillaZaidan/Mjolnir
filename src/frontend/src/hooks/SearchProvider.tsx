@@ -37,30 +37,35 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   );
   const totalPages = useMemo(() => Math.ceil(total / limit), [total, limit]);
 
-  const fetchBooks = useCallback(async (limitt?: number, offsett?: number) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/books?limit=${
-          limitt ? limitt : limit
-        }&offset=${offsett ? offsett : offset}`
-      );
-      if (!res.ok) {
-        throw new Error(`Fetch gagal: ${res.status}`);
+  const fetchBooks = useCallback(
+    async (limitt?: number, offsett?: number, queryy?: string) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_URL}/books?limit=${
+            limitt ? limitt : limit
+          }&offset=${offsett ? offsett : offset}&query=${encodeURIComponent(
+            queryy ? queryy : query
+          )}`
+        );
+        if (!res.ok) {
+          throw new Error(`Fetch gagal: ${res.status}`);
+        }
+        const data = (await res.json()) as IBooksResponse;
+        setBooks(data.results);
+        setTotal(data.total);
+        setLimit(data.limit);
+        setOffset(data.offset);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error");
+        setBooks([]);
+      } finally {
+        setIsLoading(false);
       }
-      const data = (await res.json()) as IBooksResponse;
-      setBooks(data.results);
-      setTotal(data.total);
-      setLimit(data.limit);
-      setOffset(data.offset);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
-      setBooks([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    [limit, offset, query]
+  );
 
   const search = useCallback(
     (value?: string) => {
@@ -75,12 +80,16 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     fetchBooks();
   }, [fetchBooks]);
 
+  useEffect(() => {
+    fetchBooks(limit, 0, query);
+  }, [query, limit, fetchBooks]);
+
   const goToPage = useCallback(
     (page: number) => {
       const newOffset = (page - 1) * limit;
       fetchBooks(limit, newOffset);
     },
-    [limit, fetchBooks]
+    [limit, query, fetchBooks]
   );
 
   const nextPage = useCallback(() => {
@@ -99,7 +108,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     (newLimit: number) => {
       fetchBooks(newLimit, 0); // Reset to first page
     },
-    [fetchBooks]
+    [query, fetchBooks]
   );
 
   const value = useMemo<SearchContextProps>(
