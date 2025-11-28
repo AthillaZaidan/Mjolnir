@@ -9,20 +9,30 @@ const slides = [
   { key: "about", page: <About /> },
 ];
 
+const storageKey = "current-slide";
+
 export default function Slides() {
-  const [current, setCurrent] = useState(0);
   const totalSlides = slides.length;
+  const [current, setCurrent] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const saved = Number(localStorage.getItem(storageKey));
+    if (Number.isNaN(saved)) return 0; // belum pernah ngesave ke local storage
+    return saved;
+  });
 
   useEffect(() => {
     const targetSlide = (event: Event) => {
       const index = (event as CustomEvent<number>).detail;
-      const target = Math.min(Math.max(0, index), Math.max(totalSlides - 1, 0));
-      setCurrent(target);
+      setCurrent(index);
     };
 
     window.addEventListener("slides", targetSlide);
     return () => window.removeEventListener("slides", targetSlide);
   }, [totalSlides]);
+
+  useEffect(() => {
+    localStorage.setItem(storageKey, String(current)); // persist index tab active ke local storage
+  }, [current]);
 
   return (
     <div className="relative w-screen overflow-hidden">
