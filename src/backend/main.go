@@ -138,7 +138,7 @@ func main() {
 
 	// Test: Find similar documents to first document
 	fmt.Println("\nFinding Similar Documents")
-	firstDocID := docIDs[0]
+	firstDocID := docIDs[4]
 	fmt.Printf("Query: '%s'\n", mapper[firstDocID].Title)
 
 	similarDocIDs, scores, ok := lsa.FindSimilarDocuments(firstDocID, 5)
