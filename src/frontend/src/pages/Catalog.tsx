@@ -102,7 +102,7 @@ export default function Catalog() {
       {matchingBooks.length === 0 && (
         <p className="mt-6 text">Tidak ada buku yang cocok dengan pencarian.</p>
       )}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] mx-auto">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
         {matchingBooks.map((book, i) => (
           <Link
             to={`/books/${book.id}`}
@@ -114,7 +114,7 @@ export default function Catalog() {
               className="w-full flex-1 rounded-md object-cover"
             />
             <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-              <p className="text-sm lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word">
+              <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
                 {book.title}
               </p>
             </div>

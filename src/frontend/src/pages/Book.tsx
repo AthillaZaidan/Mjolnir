@@ -1,13 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router";
-import { useSearch } from "../hooks/useSearch";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+
+export interface IRecommendation {
+  id: string;
+  title: string;
+  cover: string;
+  txt: string;
+  scores: number;
+}
+
+interface Book {
+  id: string;
+  title: string;
+  cover: string;
+  txt: string;
+}
 
 export default function Book() {
   const { id } = useParams<{ id: string }>();
-  const { books, fetchBooks, limit, offset, query } = useSearch();
+  // const { books, fetchBooks, limit, offset, query } = useSearch();
   const [text, setText] = useState("");
+  const [recommendation, setRecommendation] = useState<IRecommendation[]>([]);
+  const [book, setBook] = useState<Book>();
 
   useEffect(() => {
+    if (!book?.txt) return;
+    setText("");
     const fetchText = async () => {
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/data/${book?.txt}`
@@ -17,27 +35,60 @@ export default function Book() {
       setText(text);
     };
     fetchText();
-    if (!books.length) fetchBooks(limit, offset, query);
-  }, [books.length, fetchBooks, limit, offset, query]);
+    // if (!books.length) fetchBooks(limit, offset, query);
+  }, [book?.txt]);
 
-  const book = useMemo(() => books.find((b) => b.id === id), [books, id]);
+  useEffect(() => {
+    if (!id) return;
+    const fetchRecommendation = async () => {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/books/${id}`);
+
+      const data: { status: string; book: Book; results: IRecommendation[] } =
+        await res.json();
+      setRecommendation(data.results);
+      setBook(data.book);
+    };
+    fetchRecommendation();
+  }, [id]);
 
   return (
     <div className="h-svh mx-auto hide-scrollbar">
       <div className="h-16"></div>
+      <p className="text-start px-6 mt-8 font-semibold text-2xl sm:text-3xl md:text-4xl">
+        {book?.title}
+      </p>
       <div className="grid grid-cols-6 max-md:grid-cols-1 p-6 gap-6">
-        <div className="md:col-span-2 p-6 bg-glass md:h-[85svh] flex flex-col gap-6">
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-            <img
-              src={`${import.meta.env.VITE_API_URL}/data/${book?.cover}`}
-              className="aspect-2/3 h-full w-auto rounded-md object-cover"
-            />
-          </div>
-          <p className="text-center font-semibold text-2xl">{book?.title}</p>
+        <div className="md:col-span-2 p-6 bg-glass md:max-h-[77svh] aspect-2/3 flex flex-col gap-6">
+          <img
+            src={`${import.meta.env.VITE_API_URL}/data/${book?.cover}`}
+            className="aspect-2/3 h-full w-auto rounded-md object-cover"
+          />
         </div>
-        <div className="md:col-span-4 p-6 overflow-y-auto h-[85svh] bg-slate-200 rounded-xl text-black text-xs md:text-sm">
+        <div className="md:col-span-4 p-6 overflow-y-auto h-[77svh] bg-slate-200 rounded-xl text-black text-xs md:text-sm">
           <p className="font-semibold text-3xl mb-6">Content</p>
           <pre className="w-fit">{text ? text : "Loading text..."}</pre>
+        </div>
+        <div className="col-span-full text-center">
+          <h3 className="my-12 font-semibold text-3xl mb-6">Recommendation</h3>
+          <div className="grid grid-cols-3 lg:grid-cols-5 gap-8">
+            {recommendation.map((book, i) => (
+              <Link
+                to={`/books/${book.id}`}
+                key={i}
+                className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-56 lg:max-w-96 sm:flex-col sm:aspect-4/5"
+              >
+                <img
+                  src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                  className="w-full flex-1 rounded-md object-cover"
+                />
+                <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                  <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                    {book.title}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </div>

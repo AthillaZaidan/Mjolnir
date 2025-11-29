@@ -12,6 +12,13 @@ import (
 	"time"
 )
 
+// Buat persist
+var (
+	lsaModel *algeo.LSAModel
+	docIDs []string
+	booksMap map[string]Book
+)
+
 type Book struct {
 	ID    string `json:"id"`
     Title string `json:"title"`
@@ -25,6 +32,57 @@ type BooksResponse struct {
     Total   int    `json:"total"`
     Limit   int    `json:"limit"`
     Offset  int    `json:"offset"`
+}
+
+type RecommendationBook struct {
+	ID    string `json:"id"`
+    Title string `json:"title"`
+    Cover string `json:"cover"`
+    Txt   string `json:"txt"`
+	Score float64 `json:"scores"`
+}
+
+type RecommendationResponse struct {
+	Status  string       `json:"status"`
+	Book Book `json:"book"`
+	Results []RecommendationBook `json:"results"`
+}
+
+func beginLSA(mapper preprocess.Mapper) error {
+	// Extract document IDs from mapper
+	docIDs = make([]string, 0, len(mapper))
+	for id := range mapper {
+		docIDs = append(docIDs, id)
+	}
+
+	fmt.Printf("Loaded %d documents\n", len(docIDs))
+
+	// Process all texts
+	fmt.Println("\n=== Processing Text Documents ===")
+	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+
+	// Build vocabulary
+	vocab, vocabList := preprocess.BuildVocabs(allTokens)
+	fmt.Printf("✓ Vocabulary size: %d unique terms\n", len(vocab))
+
+	// Build term-document matrix
+	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
+	rows, cols := tdm.Dims()
+	fmt.Printf("✓ Term-Document Matrix: %d terms x %d documents\n", rows, cols)
+
+	// Compute TF-IDF
+	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	fmt.Printf("✓ TF-IDF matrix computed\n")
+
+	// Train LSA model
+	fmt.Println("\n=== Training LSA Model ===")
+	lsa := algeo.NewLSAModel()
+	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
+		panic(err)
+	}
+
+	lsaModel = lsa
+	return nil
 }
 
 func main() {
@@ -100,48 +158,18 @@ func main() {
 	fmt.Println("LSA TEST")
 	startLSA := time.Now()
 
-	// Extract document IDs from mapper
-	docIDs := make([]string, 0, len(mapper))
-	for id := range mapper {
-		docIDs = append(docIDs, id)
-	}
-
-	fmt.Printf("Loaded %d documents\n", len(docIDs))
-
-	// Process all texts
-	fmt.Println("\n=== Processing Text Documents ===")
-	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
-
-	// Build vocabulary
-	vocab, vocabList := preprocess.BuildVocabs(allTokens)
-	fmt.Printf("✓ Vocabulary size: %d unique terms\n", len(vocab))
-
-	// Build term-document matrix
-	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-	rows, cols := tdm.Dims()
-	fmt.Printf("✓ Term-Document Matrix: %d terms × %d documents\n", rows, cols)
-
-	// Compute TF-IDF
-	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
-	fmt.Printf("✓ TF-IDF matrix computed\n")
-
-	// Train LSA model
-	fmt.Println("\n=== Training LSA Model ===")
-	lsa := algeo.NewLSAModel()
-	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
-		panic(err)
-	}
+	beginLSA(mapper)
 
 	elapsedLSA := time.Since(startLSA)
 	fmt.Printf("✓ LSA model trained successfully in %v\n", elapsedLSA)
-	fmt.Printf("✓ Reduced to %d latent semantic components\n", lsa.K)
+	fmt.Printf("✓ Reduced to %d latent semantic components\n", lsaModel.K)
 
 	// Test: Find similar documents to first document
 	fmt.Println("\nFinding Similar Documents")
 	firstDocID := docIDs[4]
 	fmt.Printf("Query: '%s'\n", mapper[firstDocID].Title)
 
-	similarDocIDs, scores, ok := lsa.FindSimilarDocuments(firstDocID, 5)
+	similarDocIDs, scores, ok := lsaModel.FindSimilarDocuments(firstDocID, 5)
 	if ok {
 		fmt.Println("\nTop 5 most similar documents:")
 		for i, id := range similarDocIDs {
@@ -151,8 +179,8 @@ func main() {
 
 	fmt.Println("\nLSA Summary")
 	fmt.Printf("✓ Processed %d documents\n", len(docIDs))
-	fmt.Printf("✓ Vocabulary: %d unique terms\n", len(vocab))
-	fmt.Printf("✓ LSA dimensions: %d components\n", lsa.K)
+	// fmt.Printf("✓ Vocabulary: %d unique terms\n", len(vocab))
+	fmt.Printf("✓ LSA dimensions: %d components\n", lsaModel.K)
 	fmt.Printf("✓ Total processing time: %v\n", elapsedLSA)
 
 	fmt.Printf("✓ Image processing (PCA): %v\n", elapsedPCA)
@@ -160,13 +188,16 @@ func main() {
 	fmt.Printf("✓ Total execution time: %v\n", elapsedPCA+elapsedLSA)
 
 	books := make([]Book, 0, len(mapper))
+	booksMap = make(map[string]Book, len(mapper))
 	for id, book := range mapper {
-        books = append(books, Book{
+		current := Book{
             ID:    id,
             Title: book.Title,
             Cover: book.Cover,
             Txt:   book.Txt,
-        })
+        }
+        books = append(books, current)
+		booksMap[id] = current
     }
 
 	fs := http.FileServer(http.Dir("data"))
@@ -245,6 +276,56 @@ func main() {
 			return
 		}
 	})
+
+	http.HandleFunc("/books/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		w.Header().Set("Access-Control-Allow-Methods", "GET")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/books/"), "/")
+
+		book, found := booksMap[id]
+		if !found {
+			http.Error(w, "Book not found.", http.StatusNotFound)
+			return
+		}
+
+		fmt.Println("\nLSA:")
+		
+		similarDocIDs, scores, ok := lsaModel.FindSimilarDocuments(id, 5)
+		if ok {
+			fmt.Println("\nTop 5 most similar documents:")
+			for i, id := range similarDocIDs {
+				fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, mapper[id].Title, id, scores[i])
+			}
+		}
+
+		recommendation := make([]RecommendationBook, 0, 5)
+		for i, docID := range similarDocIDs {
+			current := booksMap[docID]
+			recommendation = append(recommendation, RecommendationBook{
+				ID: current.ID,
+				Title: current.Title,
+				Cover: current.Cover,
+				Txt: current.Txt,
+				Score: scores[i],
+			})
+		}
+
+		response := RecommendationResponse{
+			Status:  "success",
+			Book: book,
+			Results: recommendation,
+		}
+
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			log.Printf("Error: %v", err)
+			return
+		}
+
+	})
+
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 
