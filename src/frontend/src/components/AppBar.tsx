@@ -7,7 +7,7 @@ const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
 export default function AppBar() {
   const { query, setQuery } = useSearch();
   const { pathname } = useLocation();
-  let isHome = pathname === "/";
+  const isHome = pathname === "/";
 
   const handleSlide = (i: number) => {
     window.dispatchEvent(new CustomEvent("slides", { detail: i }));
@@ -52,7 +52,7 @@ export default function AppBar() {
               </button>
             </li>
           ))}
-        {!!!isHome &&
+        {!isHome &&
           menu.map((item, i) => (
             <li key={i}>
               <a

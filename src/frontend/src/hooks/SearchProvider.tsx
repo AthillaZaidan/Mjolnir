@@ -38,15 +38,15 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const totalPages = useMemo(() => Math.ceil(total / limit), [total, limit]);
 
   const fetchBooks = useCallback(
-    async (limitt?: number, offsett?: number, queryy?: string) => {
+    async (limitt: number, offsett: number, queryy: string) => {
       setIsLoading(true);
       setError(null);
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/books?limit=${
-            limitt ? limitt : limit
-          }&offset=${offsett ? offsett : offset}&query=${encodeURIComponent(
-            queryy ? queryy : query
+          `${
+            import.meta.env.VITE_API_URL
+          }/books?limit=${limitt}&offset=${offsett}&query=${encodeURIComponent(
+            queryy
           )}`
         );
         if (!res.ok) {
@@ -64,21 +64,12 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
       }
     },
-    [limit, offset, query]
+    []
   );
 
-  const search = useCallback(
-    (value?: string) => {
-      const next = value ?? query;
-      setQuery(next);
-      window.dispatchEvent(new CustomEvent("slides", { detail: 1 }));
-    },
-    [query]
-  );
-
-  useEffect(() => {
-    fetchBooks();
-  }, [fetchBooks]);
+  // useEffect(() => {
+  //   fetchBooks();
+  // }, [fetchBooks]);
 
   useEffect(() => {
     fetchBooks(limit, 0, query);
@@ -87,7 +78,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const goToPage = useCallback(
     (page: number) => {
       const newOffset = (page - 1) * limit;
-      fetchBooks(limit, newOffset);
+      fetchBooks(limit, newOffset, query);
     },
     [limit, query, fetchBooks]
   );
@@ -104,18 +95,10 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     }
   }, [currentPage, goToPage]);
 
-  const changeLimit = useCallback(
-    (newLimit: number) => {
-      fetchBooks(newLimit, 0); // Reset to first page
-    },
-    [query, fetchBooks]
-  );
-
   const value = useMemo<SearchContextProps>(
     () => ({
       query,
       setQuery,
-      search,
       books,
       total,
       limit,
@@ -125,24 +108,19 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       error,
       currentPage,
       totalPages,
-      goToPage,
       nextPage,
       prevPage,
-      changeLimit,
     }),
     [
       query,
-      search,
       books,
       total,
       limit,
       offset,
       currentPage,
       totalPages,
-      goToPage,
       nextPage,
       prevPage,
-      changeLimit,
       fetchBooks,
       isLoading,
       error,

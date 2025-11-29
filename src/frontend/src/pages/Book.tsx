@@ -4,7 +4,7 @@ import { useSearch } from "../hooks/useSearch";
 
 export default function Book() {
   const { id } = useParams<{ id: string }>();
-  const { books, fetchBooks } = useSearch();
+  const { books, fetchBooks, limit, offset, query } = useSearch();
   const [text, setText] = useState("");
 
   useEffect(() => {
@@ -17,8 +17,8 @@ export default function Book() {
       setText(text);
     };
     fetchText();
-    if (!books.length) fetchBooks();
-  }, [books.length, fetchBooks]);
+    if (!books.length) fetchBooks(limit, offset, query);
+  }, [books.length, fetchBooks, limit, offset, query]);
 
   const book = useMemo(() => books.find((b) => b.id === id), [books, id]);
 
