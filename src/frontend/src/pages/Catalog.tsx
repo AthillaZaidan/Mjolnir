@@ -82,8 +82,8 @@ export default function Catalog() {
   }, [query, books]);
 
   return (
-    <div className="mx-auto overflow-y-scroll hide-scrollbar px-4 py-8 max-w-[90svw] lg:max-w-[80svw]">
-      <div className="mb-4 flex items-baseline justify-between">
+    <div className="mx-auto overflow-y-scroll min-h-svh hide-scrollbar px-4 py-8 max-w-[90svw] lg:max-w-[80svw]">
+      <div className="mb-4 flex items-baseline justify-between mt-16">
         <h1>Catalog</h1>
       </div>
       {query && (
@@ -107,13 +107,13 @@ export default function Catalog() {
           <Link
             to={`/books/${book.id}`}
             key={i}
-            className="p-4 bg-glass aspect-4/5 flex flex-col max-w-[80svw]"
+            className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
           >
             <img
               src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
-              className="flex-1 w-full object-cover rounded-md mb-3"
+              className="w-full flex-1 rounded-md object-cover"
             />
-            <div className="mt-auto min-h-20 lg:min-h-24 flex items-start overflow-hidden">
+            <div className="flex items-start overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
               <p className="text-lg lg:text-2xl font-medium line-clamp-3">
                 {book.title}
               </p>

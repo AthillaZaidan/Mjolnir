@@ -11,7 +11,7 @@
 }
 
 body {
-  @apply bg-center bg-scroll bg-cover bg-no-repeat text-white overflow-x-hidden;
+  @apply bg-center bg-fixed bg-cover bg-no-repeat text-white overflow-x-hidden;
   background-image: url("/background.webp");
   margin: 0;
   padding: 0;

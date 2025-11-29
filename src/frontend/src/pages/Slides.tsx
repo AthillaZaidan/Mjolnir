@@ -41,10 +41,7 @@ export default function Slides() {
         style={{ transform: `translateX(-${current * 100}vw)` }}
       >
         {slides.map((slide) => (
-          <section
-            key={slide.key}
-            className="w-screen shrink-0 pt-16 min-h-svh"
-          >
+          <section key={slide.key} className="w-screen h-svh shrink-0">
             {slide.page}
           </section>
         ))}
