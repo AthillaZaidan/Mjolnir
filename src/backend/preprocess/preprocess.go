@@ -3,6 +3,7 @@ package preprocess
 import (
 	"fmt"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"gonum.org/v1/gonum/mat"
@@ -41,26 +42,58 @@ func TokenizeTxt(txt string) []string {
 func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, []int) {
 	start := time.Now()
 
-	allTokens := [][]string{}
-	tokenCounts := []int{}
+	// Convert mapper to slice for indexed access
+	entries := make([]struct {
+		id    string
+		entry BookEntry
+	}, 0, len(mapper))
 
-	count := 0
-
-	for _, entry := range mapper {
-		txt, err := LoadText(filepath.Join(basePath, entry.Txt))
-		if err != nil {
-			panic(err)
-		}
-
-		processed := TokenizeTxt(txt)
-		allTokens = append(allTokens, processed)
-		tokenCounts = append(tokenCounts, len(processed))
-		fmt.Println("Processed text:", entry.Txt, "tokens:", len(processed))
-		count++
+	for id, entry := range mapper {
+		entries = append(entries, struct {
+			id    string
+			entry BookEntry
+		}{id, entry})
 	}
 
+	n := len(entries)
+	allTokens := make([][]string, n)
+	tokenCounts := make([]int, n)
+
+	numWorkers := 8
+	var wg sync.WaitGroup
+
+	// Channel to distribute work
+	jobs := make(chan int, n)
+
+	// Start workers
+	for w := 0; w < numWorkers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				entry := entries[idx].entry
+				txt, err := LoadText(filepath.Join(basePath, entry.Txt))
+				if err != nil {
+					fmt.Println("Error loading:", entry.Txt, err)
+					continue
+				}
+
+				processed := TokenizeTxt(txt)
+				allTokens[idx] = processed
+				tokenCounts[idx] = len(processed)
+				fmt.Println("Processed text:", entry.Txt, "tokens:", len(processed))
+			}
+		}()
+	}
+
+	for i := 0; i < n; i++ {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait() 
+
 	elapsed := time.Since(start)
-	fmt.Printf("Processed %d allTokens in %v\n", count, elapsed)
+	fmt.Printf("Processed %d documents in %v (parallel with %d workers)\n", n, elapsed, numWorkers)
 
 	return allTokens, tokenCounts
 }
@@ -95,25 +128,56 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.D
 	data := make([]float64, m*n)
 	docFreq := make([]int, m)
 
-	for j, tokens := range allTokens {
-		freq := make(map[string]int, len(tokens)/2)
+	// Use mutex to protect shared docFreq array
+	var mu sync.Mutex
+	var wg sync.WaitGroup
 
-		for _, tok := range tokens {
-			freq[tok]++
-		}
+	numWorkers := 8
+	jobs := make(chan int, n)
 
-		for token, count := range freq {
-			if row, exists := vocab[token]; exists {
-				data[row*n+j] = float64(count)
-				docFreq[row]++
+	for w := 0; w < numWorkers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			localDocFreq := make([]int, m) // Thread-local counter
+
+			for j := range jobs {
+				tokens := allTokens[j]
+				freq := make(map[string]int, len(tokens)/2)
+
+				for _, tok := range tokens {
+					freq[tok]++
+				}
+
+				for token, count := range freq {
+					if row, exists := vocab[token]; exists {
+						data[row*n+j] = float64(count)
+						localDocFreq[row]++
+					}
+				}
 			}
-		}
+
+			// Merge local counts into global docFreq
+			mu.Lock()
+			for i := 0; i < m; i++ {
+				docFreq[i] += localDocFreq[i]
+			}
+			mu.Unlock()
+		}()
 	}
+
+	// Send jobs
+	for j := 0; j < n; j++ {
+		jobs <- j
+	}
+	close(jobs)
+
+	wg.Wait()
 
 	// save as gonum matrix
 	A := mat.NewDense(m, n, data)
 
 	elapsed := time.Since(start)
-	fmt.Printf("Built term-document matrix in %v\n", elapsed)
+	fmt.Printf("Built term-document matrix in %v (parallel with %d workers)\n", elapsed, numWorkers)
 	return A, docFreq
 }
