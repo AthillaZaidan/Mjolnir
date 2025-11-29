@@ -102,7 +102,7 @@ export default function Catalog() {
       {matchingBooks.length === 0 && (
         <p className="mt-6 text">Tidak ada buku yang cocok dengan pencarian.</p>
       )}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-8 max-w-[80svw] mx-auto">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] mx-auto">
         {matchingBooks.map((book, i) => (
           <Link
             to={`/books/${book.id}`}
@@ -113,8 +113,8 @@ export default function Catalog() {
               src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
               className="w-full flex-1 rounded-md object-cover"
             />
-            <div className="flex items-start overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-              <p className="text-lg lg:text-2xl font-medium line-clamp-3">
+            <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+              <p className="text-sm lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word">
                 {book.title}
               </p>
             </div>
