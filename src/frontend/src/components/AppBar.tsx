@@ -1,11 +1,12 @@
 import { useLocation } from "react-router";
 import { useSearch } from "../hooks/useSearch";
-import { Search } from "lucide-react";
+import { ImageUp, Search } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
 
 export default function AppBar() {
-  const { query, setQuery } = useSearch();
+  const { query, setQuery, fetchBooksByImage } = useSearch();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
 
@@ -13,12 +14,21 @@ export default function AppBar() {
     window.dispatchEvent(new CustomEvent("slides", { detail: i }));
   };
 
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    if (!imageFile) return;
+    fetchBooksByImage(imageFile).finally(() => {
+      setImageFile(null);
+    });
+  }, [imageFile, fetchBooksByImage]);
+
   return (
     <div className="fixed top-0 z-50 flex h-16 w-full items-center justify-center md:justify-between gap-4 px-4 bg-gray-900">
       {/* <img src="/logo.webp" alt="Mjolnir" className="h-14 w-14 max-md:hidden" /> */}
       <p className="max-md:hidden">Mjolnir</p>
       {isHome && (
-        <div className="pointer-events-none fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 px-3 lg:max-w-md">
+        <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 px-3 lg:max-w-md">
           <div className="pointer-events-auto w-full px-3">
             <div className="relative text-white">
               <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
@@ -37,6 +47,18 @@ export default function AppBar() {
               />
             </div>
           </div>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                if (file) setImageFile(file);
+              }}
+            />
+            <ImageUp className="h-5 w-5" />
+          </label>
         </div>
       )}
 

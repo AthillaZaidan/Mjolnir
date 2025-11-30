@@ -68,7 +68,7 @@ export const Pagination = () => {
 };
 
 export default function Catalog() {
-  const { query, books, isLoading, error } = useSearch();
+  const { query, books, isLoading, error, imageOrText } = useSearch();
 
   const matchingBooks = useMemo(() => {
     const clean = query.trim().toLowerCase();
@@ -86,42 +86,70 @@ export default function Catalog() {
       <div className="mb-4 flex items-baseline justify-between mt-16">
         <h1>Catalog</h1>
       </div>
-      {query && (
-        <p className="py-4">
-          Kata kunci: <span className="font-semibold">{query}</span>
-        </p>
+      {!imageOrText && (
+        <>
+          {query && (
+            <p className="py-4">
+              Kata kunci: <span className="font-semibold">{query}</span>
+            </p>
+          )}
+          {error && (
+            <p className="text-red-500">
+              Gagal memuat katalog:{" "}
+              <span className="font-semibold">{error}</span>
+            </p>
+          )}
+          {isLoading && (
+            <p className="text-sm text-muted py-2">Memuat katalog...</p>
+          )}
+          {matchingBooks.length === 0 && (
+            <p className="mt-6 text">
+              Tidak ada buku yang cocok dengan pencarian.
+            </p>
+          )}
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
+            {matchingBooks.map((book, i) => (
+              <Link
+                to={`/books/${book.id}`}
+                key={i}
+                className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+              >
+                <img
+                  src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                  className="w-full flex-1 rounded-md object-cover"
+                />
+                <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                  <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                    {book.title}
+                  </p>
+                </div>
+              </Link>
+            ))}
+            {matchingBooks.length > 0 && <Pagination />}
+          </div>
+        </>
       )}
-      {error && (
-        <p className="text-red-500">
-          Gagal memuat katalog: <span className="font-semibold">{error}</span>
-        </p>
+      {imageOrText && (
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
+          {books.map((book, i) => (
+            <Link
+              to={`/books/${book.id}`}
+              key={i}
+              className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+            >
+              <img
+                src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                className="w-full flex-1 rounded-md object-cover"
+              />
+              <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                  {book.title}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
-      {isLoading && (
-        <p className="text-sm text-muted py-2">Memuat katalog...</p>
-      )}
-      {matchingBooks.length === 0 && (
-        <p className="mt-6 text">Tidak ada buku yang cocok dengan pencarian.</p>
-      )}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
-        {matchingBooks.map((book, i) => (
-          <Link
-            to={`/books/${book.id}`}
-            key={i}
-            className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
-          >
-            <img
-              src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
-              className="w-full flex-1 rounded-md object-cover"
-            />
-            <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-              <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
-                {book.title}
-              </p>
-            </div>
-          </Link>
-        ))}
-        {matchingBooks.length > 0 && <Pagination />}
-      </div>
     </div>
   );
 }

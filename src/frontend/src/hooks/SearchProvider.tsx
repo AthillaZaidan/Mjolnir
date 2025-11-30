@@ -22,6 +22,19 @@ export interface IBooksResponse {
   offset: number;
 }
 
+export type ImageSearch = {
+  id: string;
+  title: string;
+  cover: string;
+  txt: string;
+  scores: number;
+};
+
+export interface IImageSearchResponse {
+  status: string;
+  results: ImageSearch[];
+}
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[]>([]);
@@ -30,6 +43,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [offset, setOffset] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imageOrText, setImageOrText] = useState(false); // image true, false text
 
   const currentPage = useMemo(
     () => Math.floor(offset / limit) + 1,
@@ -61,10 +75,43 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         setError(err instanceof Error ? err.message : "Error");
         setBooks([]);
       } finally {
+        setImageOrText(false);
         setIsLoading(false);
       }
     },
     []
+  );
+
+  const fetchBooksByImage = useCallback(
+    async (image: File) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const formData = new FormData();
+        formData.append("image", image);
+
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/image`, {
+          method: "POST",
+          body: formData,
+        });
+        if (!res.ok) {
+          throw new Error(`Fetch gagal: ${res.status}`);
+        }
+
+        const data = (await res.json()) as IImageSearchResponse;
+        setBooks(data.results);
+        setTotal(data.results.length);
+        setLimit(data.results.length);
+        setOffset(0);
+        setImageOrText(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error");
+        setBooks([]);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [setImageOrText]
   );
 
   // useEffect(() => {
@@ -110,6 +157,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       totalPages,
       nextPage,
       prevPage,
+      imageOrText,
+      setImageOrText,
+      fetchBooksByImage,
     }),
     [
       query,
@@ -124,6 +174,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       fetchBooks,
       isLoading,
       error,
+      imageOrText,
+      setImageOrText,
+      fetchBooksByImage,
     ]
   );
 

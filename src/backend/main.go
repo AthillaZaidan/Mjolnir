@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"image"
 	"log"
 	algeo "mjolnir-backend/math"
 	"mjolnir-backend/preprocess"
@@ -12,9 +13,9 @@ import (
 	"time"
 )
 
-// Buat persist
 var (
 	lsaModel *algeo.LSAModel
+	pcaModel *algeo.PCAModel
 	docIDs []string
 	booksMap map[string]Book
 )
@@ -45,6 +46,11 @@ type RecommendationBook struct {
 type RecommendationResponse struct {
 	Status  string       `json:"status"`
 	Book Book `json:"book"`
+	Results []RecommendationBook `json:"results"`
+}
+
+type ImageResponse struct {
+	Status string `json:"status"`
 	Results []RecommendationBook `json:"results"`
 }
 
@@ -126,6 +132,7 @@ func main() {
 	if err := pca.SetImageIDs(imageIDs); err != nil {
 		panic(err)
 	}
+	pcaModel = pca
 	fmt.Printf("✓ Stored coefficient vectors for %d images\n", len(imageIDs))
 
 	// Test similarity search with first image
@@ -215,7 +222,7 @@ func main() {
 	http.HandleFunc("/books", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		// http.ServeFile(w, r, "data/mapper.json")
 		// if err := json.NewEncoder(w).Encode(books); err != nil {
@@ -324,6 +331,40 @@ func main() {
 			return
 		}
 
+	})
+
+	http.HandleFunc("/image", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		file, _, _ := r.FormFile("image")
+		defer file.Close()
+
+		img, _, _ := image.Decode(file)
+		vector := preprocess.FlattenGray(preprocess.ToGray(img))
+
+		ids, scores, _ := pcaModel.ComputeImageSimilarity(vector, 5)
+		books := make([]RecommendationBook, 0, len(ids))
+		for i, idd := range ids {
+			if book, ok := booksMap[idd]; ok {
+				books = append(books, RecommendationBook{
+					ID:    book.ID,
+					Title: book.Title,
+					Cover: book.Cover,
+					Txt:   book.Txt,
+					Score: scores[i],
+				})
+			}
+		}
+
+		log.Printf("Matchesssss: %v", ids);
+
+		json.NewEncoder(w).Encode(ImageResponse{
+			Status:  "success",
+			Results: books,
+		})
 	})
 
 	log.Println("listening on :8080")

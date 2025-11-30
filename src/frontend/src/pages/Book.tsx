@@ -70,7 +70,7 @@ export default function Book() {
         </div>
         <div className="col-span-full text-center">
           <h3 className="my-12 font-semibold text-3xl mb-6">Recommendation</h3>
-          <div className="grid grid-cols-3 lg:grid-cols-5 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 justify-center w-fit mx-auto">
             {recommendation.map((book, i) => (
               <Link
                 to={`/books/${book.id}`}
