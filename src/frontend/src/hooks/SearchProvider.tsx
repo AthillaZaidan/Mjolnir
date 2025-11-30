@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { SearchContext, type SearchContextProps } from "./searchContext";
+import { toast } from "sonner";
 
 export type Book = {
   id: string;
@@ -53,6 +54,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   const fetchBooks = useCallback(
     async (limitt: number, offsett: number, queryy: string) => {
+      setImageOrText(false);
       setIsLoading(true);
       setError(null);
       try {
@@ -64,7 +66,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           )}`
         );
         if (!res.ok) {
-          throw new Error(`Fetch gagal: ${res.status}`);
+          toast.error("Failed to get books.");
+          // throw new Error(`Fetch gagal: ${res.status}`);
         }
         const data = (await res.json()) as IBooksResponse;
         setBooks(data.results);
@@ -75,7 +78,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         setError(err instanceof Error ? err.message : "Error");
         setBooks([]);
       } finally {
-        setImageOrText(false);
         setIsLoading(false);
       }
     },
@@ -84,6 +86,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   const fetchBooksByImage = useCallback(
     async (image: File) => {
+      setImageOrText(true);
       setIsLoading(true);
       setError(null);
       try {
@@ -95,7 +98,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           body: formData,
         });
         if (!res.ok) {
-          throw new Error(`Fetch gagal: ${res.status}`);
+          toast.error("Failed to get books by image.");
+          // throw new Error(`Fetch gagal: ${res.status}`);
         }
 
         const data = (await res.json()) as IImageSearchResponse;
@@ -119,8 +123,11 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   // }, [fetchBooks]);
 
   useEffect(() => {
+    if (imageOrText) return;
+    setLimit(12);
+    fetchBooks(12, 0, query);
     fetchBooks(limit, 0, query);
-  }, [query, limit, fetchBooks]);
+  }, [query, limit, fetchBooks, imageOrText]);
 
   const goToPage = useCallback(
     (page: number) => {

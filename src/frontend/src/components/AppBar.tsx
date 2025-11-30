@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
 
 export default function AppBar() {
-  const { query, setQuery, fetchBooksByImage } = useSearch();
+  const { query, setQuery, fetchBooksByImage, setImageOrText } = useSearch();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
 
@@ -42,6 +42,7 @@ export default function AppBar() {
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);
+                  setImageOrText(false);
                   handleSlide(1);
                 }}
               />
@@ -55,6 +56,7 @@ export default function AppBar() {
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
                 if (file) setImageFile(file);
+                handleSlide(1);
               }}
             />
             <ImageUp className="h-5 w-5" />

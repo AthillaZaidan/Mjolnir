@@ -12,10 +12,12 @@ import Slides from "./pages/Slides";
 import GlassSlices from "./components/Glassmorphism";
 import { SearchProvider } from "./hooks/SearchProvider";
 import Book from "./pages/Book";
+import { Toaster } from "sonner";
 
 export function Layout() {
   return (
     <main className="relative">
+      <Toaster />
       <AppBar />
       <GlassSlices />
       <Outlet />

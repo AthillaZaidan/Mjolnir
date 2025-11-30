@@ -125,11 +125,11 @@ export default function Catalog() {
                 </div>
               </Link>
             ))}
-            {matchingBooks.length > 0 && <Pagination />}
+            {matchingBooks.length > 0 && !imageOrText && <Pagination />}
           </div>
         </>
       )}
-      {imageOrText && (
+      {!!imageOrText && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
           {books.map((book, i) => (
             <Link
