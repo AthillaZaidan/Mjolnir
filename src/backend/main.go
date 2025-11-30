@@ -54,6 +54,26 @@ type ImageResponse struct {
 	Results []RecommendationBook `json:"results"`
 }
 
+type ErrorResponse struct {
+	Status string `json:"status"`
+	Error  string `json:"error"`
+}
+
+func retResp(w http.ResponseWriter, status int, payload interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(payload); err != nil {
+		log.Printf("Error: %v", err)
+	}
+}
+
+func errResp(w http.ResponseWriter, status int, message string) {
+	retResp(w, status, ErrorResponse{
+		Status: "error",
+		Error:  message,
+	})
+}
+
 func beginLSA(mapper preprocess.Mapper) error {
 	// Extract document IDs from mapper
 	docIDs = make([]string, 0, len(mapper))
@@ -198,14 +218,14 @@ func main() {
 	booksMap = make(map[string]Book, len(mapper))
 	for id, book := range mapper {
 		current := Book{
-            ID:    id,
-            Title: book.Title,
-            Cover: book.Cover,
-            Txt:   book.Txt,
-        }
-        books = append(books, current)
+			ID:    id,
+			Title: book.Title,
+			Cover: book.Cover,
+			Txt:   book.Txt,
+		}
+		books = append(books, current)
 		booksMap[id] = current
-    }
+	}
 
 	fs := http.FileServer(http.Dir("data"))
 	http.Handle("/data/", http.StripPrefix("/data/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -220,18 +240,11 @@ func main() {
 	})))
 
 	http.HandleFunc("/books", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		// http.ServeFile(w, r, "data/mapper.json")
-		// if err := json.NewEncoder(w).Encode(books); err != nil {
-		// 	log.Printf("Error: %v", err)
-		// }
 		limit := 10
 		offset := 0
-		query := ""
-
 		if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
 			if parse, err := strconv.Atoi(limitStr); err == nil && parse > 0 {
 				limit = parse
@@ -245,9 +258,8 @@ func main() {
 		}
 
 		filtered := books
-
 		if queryStr := strings.TrimSpace(r.URL.Query().Get("query")); queryStr != "" {
-			query = strings.ToLower(queryStr)
+			query := strings.ToLower(queryStr)
 			temp := make([]Book, 0, len(books))
 			for _, book := range books {
 				if strings.Contains(strings.ToLower(book.Title), query) {
@@ -268,49 +280,39 @@ func main() {
 			end = total
 		}
 
-		paginated := filtered[offset:end]
-
-		response := BooksResponse{
+		retResp(w, http.StatusOK, BooksResponse{
 			Status:  "success",
-			Results: paginated,
+			Results: filtered[offset:end],
 			Total:   total,
 			Limit:   limit,
 			Offset:  offset,
-		}
-
-		if err := json.NewEncoder(w).Encode(response); err != nil {
-			log.Printf("Error: %v", err)
-			return
-		}
+		})
 	})
 
 	http.HandleFunc("/books/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
-		w.Header().Set("Access-Control-Allow-Methods", "GET")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
 		id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/books/"), "/")
-
 		book, found := booksMap[id]
 		if !found {
-			http.Error(w, "Book not found.", http.StatusNotFound)
+			errResp(w, http.StatusNotFound, "book not found")
 			return
 		}
 
-		fmt.Println("\nLSA:")
-		
 		similarDocIDs, scores, ok := lsaModel.FindSimilarDocuments(id, 5)
-		if ok {
-			fmt.Println("\nTop 5 most similar documents:")
-			for i, id := range similarDocIDs {
-				fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, mapper[id].Title, id, scores[i])
-			}
+		if !ok {
+			errResp(w, http.StatusNotFound, "book not found")
+			return
 		}
 
 		recommendation := make([]RecommendationBook, 0, 5)
 		for i, docID := range similarDocIDs {
-			current := booksMap[docID]
+			current, check := booksMap[docID]
+			if !check {
+				continue
+			}
 			recommendation = append(recommendation, RecommendationBook{
 				ID: current.ID,
 				Title: current.Title,
@@ -320,32 +322,38 @@ func main() {
 			})
 		}
 
-		response := RecommendationResponse{
-			Status:  "success",
+		retResp(w, http.StatusOK, RecommendationResponse{
+			Status: "success",
 			Book: book,
 			Results: recommendation,
-		}
-
-		if err := json.NewEncoder(w).Encode(response); err != nil {
-			log.Printf("Error: %v", err)
-			return
-		}
-
+		})
 	})
 
 	http.HandleFunc("/image", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
-		file, _, _ := r.FormFile("image")
+		file, _, err := r.FormFile("image")
+		if err != nil {
+			errResp(w, http.StatusBadRequest, "image is required")
+			return
+		}
 		defer file.Close()
 
-		img, _, _ := image.Decode(file)
+		img, _, err := image.Decode(file)
+		if err != nil {
+			errResp(w, http.StatusBadRequest, "invalid image")
+			return
+		}
 		vector := preprocess.FlattenGray(preprocess.ToGray(img))
 
-		ids, scores, _ := pcaModel.ComputeImageSimilarity(vector, 5)
+		ids, scores, err := pcaModel.ComputeImageSimilarity(vector, 5)
+		if err != nil {
+			errResp(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
 		books := make([]RecommendationBook, 0, len(ids))
 		for i, idd := range ids {
 			if book, ok := booksMap[idd]; ok {
@@ -359,9 +367,8 @@ func main() {
 			}
 		}
 
-		log.Printf("Matchesssss: %v", ids);
-
-		json.NewEncoder(w).Encode(ImageResponse{
+		log.Printf("PCAAAAA: %v", ids)
+		retResp(w, http.StatusOK, ImageResponse{
 			Status:  "success",
 			Results: books,
 		})
