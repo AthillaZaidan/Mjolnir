@@ -64,13 +64,17 @@ export default function Book() {
             className="aspect-2/3 h-full w-auto rounded-md object-cover"
           />
         </div>
-        <div className="md:col-span-4 p-6 overflow-y-auto h-[77svh] bg-slate-200 rounded-xl text-black text-xs md:text-sm">
+        <div className="md:col-span-4 p-6 h-[77svh] bg-slate-200 rounded-xl text-black text-xs md:text-sm">
           <p className="font-semibold text-3xl mb-6">Content</p>
-          <pre className="w-fit">{text ? text : "Loading text..."}</pre>
+          <p className="overflow-y-auto h-[calc(100%-4rem)] text-wrap wrap-break-word whitespace-pre-wrap">
+            {text ? text : "Loading text..."}
+          </p>
         </div>
-        <div className="col-span-full text-center">
-          <h3 className="my-12 font-semibold text-3xl mb-6">Recommendation</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 justify-center w-fit mx-auto">
+        <div className="col-span-full text-start">
+          <h3 className="my-12 font-semibold text-3xl mb-6">
+            You might also like
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 text-center lg:grid-cols-5 gap-8 justify-center w-fit mx-auto">
             {recommendation.map((book, i) => (
               <Link
                 to={`/books/${book.id}`}

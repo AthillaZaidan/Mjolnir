@@ -8,6 +8,7 @@ import (
 	algeo "mjolnir-backend/math"
 	"mjolnir-backend/preprocess"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -18,28 +19,30 @@ var (
 	pcaModel *algeo.PCAModel
 	docIDs []string
 	booksMap map[string]Book
+	coverW  int
+	coverH int
 )
 
 type Book struct {
 	ID    string `json:"id"`
-    Title string `json:"title"`
-    Cover string `json:"cover"`
-    Txt   string `json:"txt"`
+	Title string `json:"title"`
+	Cover string `json:"cover"`
+	Txt   string `json:"txt"`
 }
 
 type BooksResponse struct {
-    Status  string `json:"status"`
-    Results []Book `json:"results"`
-    Total   int    `json:"total"`
-    Limit   int    `json:"limit"`
-    Offset  int    `json:"offset"`
+	Status  string `json:"status"`
+	Results []Book `json:"results"`
+	Total   int    `json:"total"`
+	Limit   int    `json:"limit"`
+	Offset  int    `json:"offset"`
 }
 
 type RecommendationBook struct {
 	ID    string `json:"id"`
-    Title string `json:"title"`
-    Cover string `json:"cover"`
-    Txt   string `json:"txt"`
+	Title string `json:"title"`
+	Cover string `json:"cover"`
+	Txt   string `json:"txt"`
 	Score float64 `json:"scores"`
 }
 
@@ -72,6 +75,29 @@ func errResp(w http.ResponseWriter, status int, message string) {
 		Status: "error",
 		Error:  message,
 	})
+}
+
+func resizeGray(src *image.Gray, w, h int) *image.Gray {
+	resize := image.NewGray(image.Rect(0, 0, w, h))
+	srcc := src.Bounds()
+	srcW := srcc.Dx()
+	srcH := srcc.Dy()
+
+	for y := 0; y < h; y++ {
+		sy := srcc.Min.Y + int(float64(y)*float64(srcH)/float64(h))
+		if sy >= srcc.Max.Y {
+			sy = srcc.Max.Y - 1
+		}
+		for x := 0; x < w; x++ {
+			sx := srcc.Min.X + int(float64(x)*float64(srcW)/float64(w))
+			if sx >= srcc.Max.X {
+				sx = srcc.Max.X - 1
+			}
+			resize.SetGray(x, y, src.GrayAt(sx, sy))
+		}
+	}
+
+	return resize
 }
 
 func beginLSA(mapper preprocess.Mapper) error {
@@ -119,23 +145,36 @@ func main() {
 	}
 	fmt.Println("PCA Test")
 
-	// Process all covers → [][]float64
-	vectors, err := preprocess.ProcessAllCovers(mapper, "data")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Printf("Loaded %d image vectors\n", len(vectors))
-
-	// Extract image IDs in same order as vectors
+	// Process all covers
 	imageIDs := make([]string, 0, len(mapper))
 	for id := range mapper {
 		imageIDs = append(imageIDs, id)
 	}
+	sort.Strings(imageIDs)
+
+	if len(imageIDs) > 0 {
+		firstPath := "data/"+mapper[imageIDs[0]].Cover
+		if img, err := preprocess.LoadJPG(firstPath); err == nil {
+			bounds := img.Bounds()
+			coverW = bounds.Dx()
+			coverH = bounds.Dy()
+		}
+	}
+
+	vectors := make([][]float64, len(imageIDs))
+	for i, id := range imageIDs {
+		vect, err := preprocess.ProcessCoverImage("data", mapper[id].Cover)
+		if err != nil {
+			panic(fmt.Errorf("process cover %s: %w", id, err))
+		}
+		vectors[i] = vect
+	}
+
+	fmt.Printf("Loaded %d image vectors\n", len(vectors))
 
 	// Convert vectors → matrix X (d x N)
 	X := algeo.VectorsToMatrix(vectors)
-	fmt.Printf("Data matrix size: %d × %d\n", X.Rows(), X.Cols())
+	fmt.Printf("Data matrix size: %d x %d\n", X.Rows(), X.Cols())
 
 	// Run PCA
 	startPCA := time.Now()
@@ -274,7 +313,7 @@ func main() {
 			offset = 0
 		}
 
-		
+
 		end := offset + limit
 		if end > total {
 			end = total
@@ -346,7 +385,14 @@ func main() {
 			errResp(w, http.StatusBadRequest, "invalid image")
 			return
 		}
-		vector := preprocess.FlattenGray(preprocess.ToGray(img))
+		gray := preprocess.ToGray(img)
+		if coverW > 0 && coverH > 0 {
+			bounds := gray.Bounds()
+			if bounds.Dx() != coverW || bounds.Dy() != coverH {
+				gray = resizeGray(gray, coverW, coverH)
+			}
+		}
+		vector := preprocess.FlattenGray(gray)
 
 		ids, scores, err := pcaModel.ComputeImageSimilarity(vector, 5)
 		if err != nil {

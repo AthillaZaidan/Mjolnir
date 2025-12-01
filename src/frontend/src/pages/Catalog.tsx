@@ -35,7 +35,7 @@ export const Pagination = () => {
           <span className="font-semibold">
             {startItem}-{endItem}
           </span>{" "}
-          dari <span className="font-semibold">{total}</span>
+          of <span className="font-semibold">{total}</span>
         </div>
       </div>
 
@@ -50,7 +50,7 @@ export const Pagination = () => {
 
         <div className="flex items-center gap-1 mx-2">
           <span className="text-sm">
-            Halaman <span className="font-semibold">{currentPage}</span> dari{" "}
+            Page <span className="font-semibold">{currentPage}</span> of{" "}
             <span className="font-semibold">{totalPages}</span>
           </span>
         </div>
@@ -68,7 +68,7 @@ export const Pagination = () => {
 };
 
 export default function Catalog() {
-  const { query, books, isLoading, error, imageOrText } = useSearch();
+  const { query, books, isLoading, imageOrText } = useSearch();
 
   const matchingBooks = useMemo(() => {
     const clean = query.trim().toLowerCase();
@@ -91,12 +91,6 @@ export default function Catalog() {
           {query && (
             <p className="py-4">
               Kata kunci: <span className="font-semibold">{query}</span>
-            </p>
-          )}
-          {error && (
-            <p className="text-red-500">
-              Gagal memuat katalog:{" "}
-              <span className="font-semibold">{error}</span>
             </p>
           )}
           {isLoading && (

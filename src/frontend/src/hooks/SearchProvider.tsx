@@ -36,6 +36,8 @@ export interface IImageSearchResponse {
   results: ImageSearch[];
 }
 
+const bookLimit = 12;
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[]>([]);
@@ -67,6 +69,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         );
         if (!res.ok) {
           toast.error("Failed to get books.");
+          setImageOrText(false);
           // throw new Error(`Fetch gagal: ${res.status}`);
         }
         const data = (await res.json()) as IBooksResponse;
@@ -99,6 +102,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         });
         if (!res.ok) {
           toast.error("Failed to get books by image.");
+          setImageOrText(false);
           // throw new Error(`Fetch gagal: ${res.status}`);
         }
 
@@ -124,10 +128,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (imageOrText) return;
-    setLimit(12);
-    fetchBooks(12, 0, query);
-    fetchBooks(limit, 0, query);
-  }, [query, limit, fetchBooks, imageOrText]);
+    fetchBooks(bookLimit, 0, query);
+  }, [query, imageOrText, fetchBooks]);
 
   const goToPage = useCallback(
     (page: number) => {
