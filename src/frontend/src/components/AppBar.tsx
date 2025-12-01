@@ -25,8 +25,12 @@ export default function AppBar() {
 
   return (
     <div className="fixed top-0 z-50 flex h-16 w-full items-center justify-center md:justify-between gap-4 px-4 bg-gray-900">
-      {/* <img src="/logo.webp" alt="Mjolnir" className="h-14 w-14 max-md:hidden" /> */}
-      <p className="max-md:hidden">Mjolnir</p>
+      <img
+        src="/mascot.png"
+        alt="Mjolnir"
+        className="h-12 w-12 max-md:hidden"
+      />
+      {/* <p className="max-md:hidden">Mjolnir</p> */}
       {isHome && (
         <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 px-3 lg:max-w-md">
           <div className="pointer-events-auto w-full px-3">
@@ -51,7 +55,7 @@ export default function AppBar() {
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg"
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;

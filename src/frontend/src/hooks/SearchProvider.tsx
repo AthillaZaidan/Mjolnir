@@ -101,7 +101,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           body: formData,
         });
         if (!res.ok) {
-          toast.error("Failed to get books by image.");
           setImageOrText(false);
           // throw new Error(`Fetch gagal: ${res.status}`);
         }
@@ -113,6 +112,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         setOffset(0);
         setImageOrText(true);
       } catch (err) {
+        toast.error("Failed to get books by image.");
         setError(err instanceof Error ? err.message : "Error");
         setBooks([]);
       } finally {

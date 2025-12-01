@@ -76,7 +76,8 @@ export default function Catalog() {
     return books.filter((book: IBook) => {
       const { title, txt } = book;
       return (
-        title.toLowerCase().includes(clean) || txt.toLowerCase().includes(clean)
+        title.toLowerCase().indexOf(clean) !== -1 ||
+        txt.toLowerCase().indexOf(clean) !== -1
       );
     });
   }, [query, books]);
@@ -124,25 +125,28 @@ export default function Catalog() {
         </>
       )}
       {!!imageOrText && (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
-          {books.map((book, i) => (
-            <Link
-              to={`/books/${book.id}`}
-              key={i}
-              className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
-            >
-              <img
-                src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
-                className="w-full flex-1 rounded-md object-cover"
-              />
-              <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-                <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
-                  {book.title}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <>
+          <p className="my-12 font-semibold text-3xl mb-6">Similar books</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 max-w-[80svw] min-h-svh w-fit mx-auto">
+            {books.map((book, i) => (
+              <Link
+                to={`/books/${book.id}`}
+                key={i}
+                className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+              >
+                <img
+                  src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                  className="w-full flex-1 rounded-md object-cover"
+                />
+                <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                  <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                    {book.title}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

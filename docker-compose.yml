@@ -1,0 +1,26 @@
+services:
+  frontend:
+    image: oven/bun:1
+    working_dir: /app
+    command: sh -c "bun install && bun run dev --host 0.0.0.0 --port 21231"
+    ports:
+      - "21231:21231"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:21232}
+    volumes:
+      - ./src/frontend:/app
+
+  backend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:21232}
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:21231}
+    ports:
+      - "21232:21232"
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      - frontend
+    restart: unless-stopped

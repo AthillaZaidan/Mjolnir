@@ -8,6 +8,7 @@ import (
 	algeo "mjolnir-backend/math"
 	"mjolnir-backend/preprocess"
 	"net/http"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +22,7 @@ var (
 	booksMap map[string]Book
 	coverW  int
 	coverH int
+	frontendUrl string
 )
 
 type Book struct {
@@ -75,6 +77,12 @@ func errResp(w http.ResponseWriter, status int, message string) {
 		Status: "error",
 		Error:  message,
 	})
+}
+
+func izinnnCors(w http.ResponseWriter) {
+	if frontendUrl != "" {
+		w.Header().Set("Access-Control-Allow-Origin", frontendUrl)
+	}
 }
 
 func resizeGray(src *image.Gray, w, h int) *image.Gray {
@@ -138,6 +146,11 @@ func beginLSA(mapper preprocess.Mapper) error {
 }
 
 func main() {
+	frontendUrl = os.Getenv("FRONTEND_URL")
+	if frontendUrl == "" {
+		frontendUrl = "http://localhost:21231"
+	}
+
 	// Load mapper once for both tests
 	mapper, err := preprocess.LoadMapper("data/mapper.json")
 	if err != nil {
@@ -268,7 +281,7 @@ func main() {
 
 	fs := http.FileServer(http.Dir("data"))
 	http.Handle("/data/", http.StripPrefix("/data/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		if r.Method == http.MethodOptions {
@@ -279,7 +292,7 @@ func main() {
 	})))
 
 	http.HandleFunc("/books", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		limit := 10
@@ -313,7 +326,6 @@ func main() {
 			offset = 0
 		}
 
-
 		end := offset + limit
 		if end > total {
 			end = total
@@ -329,7 +341,7 @@ func main() {
 	})
 
 	http.HandleFunc("/books/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
@@ -369,7 +381,7 @@ func main() {
 	})
 
 	http.HandleFunc("/image", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
@@ -420,7 +432,12 @@ func main() {
 		})
 	})
 
-	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "21232"
+	}
+	portAddr := ":" + port
+	log.Printf("listening on %s", portAddr)
+	log.Fatal(http.ListenAndServe(portAddr, nil))
 
 }
