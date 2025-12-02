@@ -68,7 +68,8 @@ export const Pagination = () => {
 };
 
 export default function Catalog() {
-  const { query, books, isLoading, imageOrText } = useSearch();
+  const { query, books, isLoading, imageOrText, fetchBooks, setQuery } =
+    useSearch();
 
   const matchingBooks = useMemo(() => {
     const clean = query.trim().toLowerCase();
@@ -90,6 +91,16 @@ export default function Catalog() {
       {!imageOrText && (
         <>
           {query && (
+            <button
+              onClick={() => {
+                setQuery("");
+              }}
+              className="bg-glass px-3 py-2 my-6 font-medium hover:scale-105 cursor-pointer transition"
+            >
+              Clear results
+            </button>
+          )}
+          {query && (
             <p className="py-4">
               Keyword: <span className="font-semibold">{query}</span>
             </p>
@@ -98,9 +109,7 @@ export default function Catalog() {
             <p className="text-sm text-muted py-2">Memuat katalog...</p>
           )}
           {matchingBooks.length === 0 && (
-            <p className="mt-6 text">
-              Tidak ada buku yang cocok dengan pencarian.
-            </p>
+            <p className="mt-6 text">No books matched your keyword.</p>
           )}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
             {matchingBooks.map((book, i) => (
@@ -126,7 +135,15 @@ export default function Catalog() {
       )}
       {!!imageOrText && (
         <>
-          <p className="my-12 font-semibold text-3xl mb-6">Similar books</p>
+          <button
+            onClick={() => {
+              fetchBooks(12, 0, "");
+            }}
+            className="bg-glass px-3 py-2 my-6 font-medium hover:scale-105 cursor-pointer transition"
+          >
+            Clear results
+          </button>
+          <p className="font-semibold text-3xl mb-12">Similar books</p>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 max-w-[80svw] min-h-svh w-fit mx-auto">
             {books.map((book, i) => (
               <Link

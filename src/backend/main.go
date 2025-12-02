@@ -108,18 +108,15 @@ func resizeGray(src *image.Gray, w, h int) *image.Gray {
 	return resize
 }
 
-func beginLSA(mapper preprocess.Mapper) error {
-	// Extract document IDs from mapper
-	docIDs = make([]string, 0, len(mapper))
-	for id := range mapper {
-		docIDs = append(docIDs, id)
-	}
+func beginLSA(mapper preprocess.Mapper, orderedIDs []string) error {
+	docIDs = make([]string, len(orderedIDs))
+	copy(docIDs, orderedIDs)
 
 	fmt.Printf("Loaded %d documents\n", len(docIDs))
 
 	// Process all texts
 	fmt.Println("\n=== Processing Text Documents ===")
-	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data")
+	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data", docIDs)
 
 	// Build vocabulary
 	vocab, vocabList := preprocess.BuildVocabs(allTokens)
@@ -157,6 +154,12 @@ func main() {
 		panic(err)
 	}
 	fmt.Println("PCA Test")
+
+	docIDs = make([]string, 0, len(mapper))
+	for id := range mapper {
+		docIDs = append(docIDs, id)
+	}
+	sort.Strings(docIDs)
 
 	// Process all covers
 	imageIDs := make([]string, 0, len(mapper))
@@ -237,7 +240,7 @@ func main() {
 	fmt.Println("LSA TEST")
 	startLSA := time.Now()
 
-	beginLSA(mapper)
+	beginLSA(mapper, docIDs)
 
 	elapsedLSA := time.Since(startLSA)
 	fmt.Printf("✓ LSA model trained successfully in %v\n", elapsedLSA)

@@ -59,7 +59,9 @@ export default function AppBar() {
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
-                if (file) setImageFile(file);
+                if (!file) return;
+                setImageFile(file);
+                e.target.value = "";
                 handleSlide(1);
               }}
             />

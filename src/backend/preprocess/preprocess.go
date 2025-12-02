@@ -39,7 +39,7 @@ func TokenizeTxt(txt string) []string {
 	return cleaned
 }
 
-func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, []int) {
+func ProcessAllTexts(mapper Mapper, basePath string, ids []string) ([][]string, []int) {
 	start := time.Now()
 
 	// Convert mapper to slice for indexed access
@@ -48,18 +48,35 @@ func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, []int) {
 		entry BookEntry
 	}, 0, len(mapper))
 
-	for id, entry := range mapper {
-		entries = append(entries, struct {
+	if len(ids) > 0 {
+		entries = make([]struct {
 			id    string
 			entry BookEntry
-		}{id, entry})
+		}, 0, len(ids))
+		for _, id := range ids {
+			entry, amanbanget := mapper[id]
+			if !amanbanget {
+				continue
+			}
+			entries = append(entries, struct {
+				id    string
+				entry BookEntry
+			}{id, entry})
+		}
+	} else {
+		for id, entry := range mapper {
+			entries = append(entries, struct {
+				id    string
+				entry BookEntry
+			}{id, entry})
+		}
 	}
 
 	n := len(entries)
 	allTokens := make([][]string, n)
 	tokenCounts := make([]int, n)
 
-	numWorkers := 8
+	numWorkers := 5
 	var wg sync.WaitGroup
 
 	// Channel to distribute work
@@ -90,7 +107,7 @@ func ProcessAllTexts(mapper Mapper, basePath string) ([][]string, []int) {
 		jobs <- i
 	}
 	close(jobs)
-	wg.Wait() 
+	wg.Wait()
 
 	elapsed := time.Since(start)
 	fmt.Printf("Processed %d documents in %v (parallel with %d workers)\n", n, elapsed, numWorkers)
@@ -132,7 +149,7 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.D
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 
-	numWorkers := 8
+	numWorkers := 5
 	jobs := make(chan int, n)
 
 	for w := 0; w < numWorkers; w++ {
