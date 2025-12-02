@@ -91,7 +91,7 @@ export default function Catalog() {
         <>
           {query && (
             <p className="py-4">
-              Kata kunci: <span className="font-semibold">{query}</span>
+              Keyword: <span className="font-semibold">{query}</span>
             </p>
           )}
           {isLoading && (
