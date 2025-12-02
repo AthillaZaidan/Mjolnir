@@ -47,14 +47,30 @@ go run .
 1. login dulu
 2. build & push (sesuaikan sama account masing-masing)
 
+# Sesuaiin sama IP masing-masing
+
 ```bash
-docker build -t jsndwrd/mjolnir:latest .
-docker push jsndwrd/mjolnir:latest
+docker build -t jsndwrd/mjolnir-backend:latest . -f be.Dockerfile
+docker push jsndwrd/mjolnir-backend:latest
+
+docker build -t jsndwrd/mjolnir-frontend:latest \
+  --build-arg VITE_API_URL=http://103.150.227.154:21232 \
+  -f fe.Dockerfile .
+docker push jsndwrd/mjolnir-frontend:latest
 ```
 
 3. on server: (pastiin udah ada /data nya di server masing-masing)
 
 ```bash
-docker pull jsndwrd/mjolnir:latest
-docker run -d --name mjolnir -p 21232:21232 -v ~/apps/algeo-izin/data:/app/data:ro jsndwrd/mjolnir:latest
+docker run -d --name mjolnir-backend \
+  -p 21232:21232 \
+  -e FRONTEND_URL=http://103.150.227.154:21231 \
+  -e VITE_API_URL=http://103.150.227.154:21232 \
+  -v ~/apps/algeo-izin/data:/app/data:ro \
+  jsndwrd/mjolnir:latest
+
+docker run -d --name mjolnir-frontend \
+  -p 21231:80 \
+  jsndwrd/mjolnir-frontend:latest
+
 ```
