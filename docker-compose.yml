@@ -24,3 +24,17 @@ services:
     depends_on:
       - frontend
     restart: unless-stopped
+# Config di server sendiri + .conf nginx
+# services:
+#   backend:
+#     image: jsndwrd/algeo2-mjolnir:latest
+#     ports:
+#       - "21232:21232"
+
+#     environment:
+#       VITE_API_URL: http://localhost:21232
+#       FRONTEND_URL: http://localhost:21231
+#     volumes:
+#       - ./data:/app/data:ro
+#     restart: unless-stopped
+
