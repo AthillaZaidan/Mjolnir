@@ -41,3 +41,20 @@ go run .
 2. `docs`: to store final report and other documents
 3. `src`: to store source code of the application. Includes `frontend` and `backend` to store each respective component of the app
 4. `test`: to store test cases
+
+### TUTOR DOKCERRR
+
+1. login dulu
+2. build & push (sesuaikan sama account masing-masing)
+
+```bash
+docker build -t jsndwrd/mjolnir:latest .
+docker push jsndwrd/mjolnir:latest
+```
+
+3. on server: (pastiin udah ada /data nya di server masing-masing)
+
+```bash
+docker pull jsndwrd/mjolnir:latest
+docker run -d --name mjolnir -p 21232:21232 -v ~/apps/algeo-izin/data:/app/data:ro jsndwrd/mjolnir:latest
+```

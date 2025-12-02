@@ -15,12 +15,13 @@ COPY src/backend/go.mod src/backend/go.sum ./
 RUN go mod download
 COPY src/backend .
 COPY --from=frontend /frontend/dist ./public
-RUN GOOS=linux go build -o mjolnir-backend ./main.go
+RUN GOOS=linux go build -o mjolnir ./main.go
 
 FROM ubuntu:22.04
 WORKDIR /app
-COPY --from=backend /backend/mjolnir-backend .
+COPY --from=backend /backend/mjolnir .
 COPY --from=backend /backend/public ./public
-COPY data /app/data
+RUN mkdir -p /app/data
+VOLUME ["/app/data"]
 EXPOSE 21232
-ENTRYPOINT ["./mjolnir-backend"]
+ENTRYPOINT ["./mjolnir"]
