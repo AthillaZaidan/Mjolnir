@@ -3,12 +3,13 @@ package preprocess
 import (
 	"image"
 	"image/color"
-	"image/jpeg"
+	_ "image/jpeg"
+	_ "image/png"
 	"os"
 	"path/filepath"
 )
 
-func LoadJPG(path string) (image.Image, error) {
+func LoadIMG(path string) (image.Image, error) {
 	absPath, _ := filepath.Abs(path)
 	f, err := os.Open(absPath)
 	if err != nil {
@@ -17,7 +18,7 @@ func LoadJPG(path string) (image.Image, error) {
 
 	defer f.Close()
 
-	img, err := jpeg.Decode(f)
+	img, _, err := image.Decode(f)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +70,7 @@ func FlattenGray(img *image.Gray) []float64 {
 // Full pipeline for 200x300 JPG → grayscale → normalized vector
 func ProcessCoverImage(basePath string, relPath string) ([]float64, error) {
 	path := filepath.Join(basePath, relPath)
-	img, err := LoadJPG(path)
+	img, err := LoadIMG(path)
 	if err != nil {
 		return nil, err
 	}

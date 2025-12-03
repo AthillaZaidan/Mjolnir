@@ -55,7 +55,7 @@ export default function AppBar() {
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="file"
-              accept="image/jpeg"
+              accept="image/jpeg, image/png"
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
