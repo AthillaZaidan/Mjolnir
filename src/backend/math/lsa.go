@@ -10,13 +10,13 @@ import (
 
 // LSAModel stores the LSA (Latent Semantic Analysis) model
 type LSAModel struct {
-	SVD       *SVDResult     
-	DocRep    *mat.Dense     
-	DocNorm   *mat.Dense     
-	DocIDs    []string       
-	K         int            
+	SVD       *SVDResult
+	DocRep    *mat.Dense
+	DocNorm   *mat.Dense
+	DocIDs    []string
+	K         int
 	Vocab     map[string]int
-	VocabList []string       
+	VocabList []string
 }
 
 func NewLSAModel() *LSAModel {
@@ -220,4 +220,81 @@ func (lsa *LSAModel) FindSimilarDocuments(docID string, topK int) ([]string, []f
 	}
 
 	return resultIDs, resultSims, true
+}
+
+func (lsa *LSAModel) SearchByText(tokens []string, topK int) ([]string, []float64, error) {
+	m := len(lsa.VocabList)
+	queryTF := make([]float64, m)
+
+	for _, token := range tokens {
+		if idx, exists := lsa.Vocab[token]; exists {
+			queryTF[idx]++
+		}
+	}
+
+	queryVec := mat.NewVecDense(m, queryTF)
+	var qLSA mat.VecDense
+	qLSA.MulVec(lsa.SVD.U.T(), queryVec)
+
+	// Normalize the query vector
+	qNorm := 0.0
+	for i := 0; i < lsa.K; i++ {
+		val := qLSA.AtVec(i)
+		qNorm += val * val
+	}
+	qNorm = math.Sqrt(qNorm)
+
+	if qNorm < 1e-12 {
+		return nil, nil, fmt.Errorf("query vector has zero norm")
+	}
+
+	for i := 0; i < lsa.K; i++ {
+		qLSA.SetVec(i, qLSA.AtVec(i)/qNorm)
+	}
+
+	// Compute similarities with all documents
+	N := len(lsa.DocIDs)
+	similarities := make([]float64, N)
+
+	for i := 0; i < N; i++ {
+		sim := 0.0
+		for j := 0; j < lsa.K; j++ {
+			sim += qLSA.AtVec(j) * lsa.DocNorm.At(i, j)
+		}
+		similarities[i] = sim
+	}
+
+	// Sort and get top k
+	type docSim struct {
+		id  string
+		sim float64
+	}
+
+	docs := make([]docSim, N)
+	for i := 0; i < N; i++ {
+		docs[i] = docSim{lsa.DocIDs[i], similarities[i]}
+	}
+
+	// Sort by similarity (descending)
+	for i := 0; i < len(docs); i++ {
+		for j := i + 1; j < len(docs); j++ {
+			if docs[j].sim > docs[i].sim {
+				docs[i], docs[j] = docs[j], docs[i]
+			}
+		}
+	}
+
+	// Extract top k
+	if topK > len(docs) {
+		topK = len(docs)
+	}
+
+	resultIDs := make([]string, topK)
+	resultSims := make([]float64, topK)
+	for i := 0; i < topK; i++ {
+		resultIDs[i] = docs[i].id
+		resultSims[i] = docs[i].sim
+	}
+
+	return resultIDs, resultSims, nil
 }

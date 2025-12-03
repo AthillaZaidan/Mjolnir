@@ -16,12 +16,12 @@ import (
 )
 
 var (
-	lsaModel *algeo.LSAModel
-	pcaModel *algeo.PCAModel
-	docIDs []string
-	booksMap map[string]Book
-	coverW  int
-	coverH int
+	lsaModel    *algeo.LSAModel
+	pcaModel    *algeo.PCAModel
+	docIDs      []string
+	booksMap    map[string]Book
+	coverW      int
+	coverH      int
 	frontendUrl string
 )
 
@@ -41,21 +41,26 @@ type BooksResponse struct {
 }
 
 type RecommendationBook struct {
-	ID    string `json:"id"`
-	Title string `json:"title"`
-	Cover string `json:"cover"`
-	Txt   string `json:"txt"`
+	ID    string  `json:"id"`
+	Title string  `json:"title"`
+	Cover string  `json:"cover"`
+	Txt   string  `json:"txt"`
 	Score float64 `json:"scores"`
 }
 
 type RecommendationResponse struct {
-	Status  string       `json:"status"`
-	Book Book `json:"book"`
+	Status  string               `json:"status"`
+	Book    Book                 `json:"book"`
 	Results []RecommendationBook `json:"results"`
 }
 
 type ImageResponse struct {
-	Status string `json:"status"`
+	Status  string               `json:"status"`
+	Results []RecommendationBook `json:"results"`
+}
+
+type TextSearchResponse struct {
+	Status  string               `json:"status"`
 	Results []RecommendationBook `json:"results"`
 }
 
@@ -169,7 +174,7 @@ func main() {
 	sort.Strings(imageIDs)
 
 	if len(imageIDs) > 0 {
-		firstPath := "data/"+mapper[imageIDs[0]].Cover
+		firstPath := "data/" + mapper[imageIDs[0]].Cover
 		if img, err := preprocess.LoadIMG(firstPath); err == nil {
 			bounds := img.Bounds()
 			coverW = bounds.Dx()
@@ -368,17 +373,17 @@ func main() {
 				continue
 			}
 			recommendation = append(recommendation, RecommendationBook{
-				ID: current.ID,
+				ID:    current.ID,
 				Title: current.Title,
 				Cover: current.Cover,
-				Txt: current.Txt,
+				Txt:   current.Txt,
 				Score: scores[i],
 			})
 		}
 
 		retResp(w, http.StatusOK, RecommendationResponse{
-			Status: "success",
-			Book: book,
+			Status:  "success",
+			Book:    book,
 			Results: recommendation,
 		})
 	})
@@ -432,6 +437,64 @@ func main() {
 		retResp(w, http.StatusOK, ImageResponse{
 			Status:  "success",
 			Results: books,
+		})
+	})
+
+	http.HandleFunc("/text", func(w http.ResponseWriter, r *http.Request) {
+		izinnnCors(w)
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		var payload struct {
+			Text string `json:"text"`
+		}
+
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			errResp(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+
+		if strings.TrimSpace(payload.Text) == "" {
+			errResp(w, http.StatusBadRequest, "text is required")
+			return
+		}
+
+		// Tokenize and process the input text
+		tokens := preprocess.TokenizeTxt(payload.Text)
+		if len(tokens) == 0 {
+			errResp(w, http.StatusBadRequest, "no valid tokens found in text")
+			return
+		}
+
+		// Find similar documents using LSA
+		similarIDs, scores, err := lsaModel.SearchByText(tokens, 5)
+		if err != nil {
+			errResp(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		results := make([]RecommendationBook, 0, len(similarIDs))
+		for i, docID := range similarIDs {
+			if book, ok := booksMap[docID]; ok {
+				results = append(results, RecommendationBook{
+					ID:    book.ID,
+					Title: book.Title,
+					Cover: book.Cover,
+					Txt:   book.Txt,
+					Score: scores[i],
+				})
+			}
+		}
+
+		log.Printf("Text search returned %d results", len(results))
+		retResp(w, http.StatusOK, TextSearchResponse{
+			Status:  "success",
+			Results: results,
 		})
 	})
 
