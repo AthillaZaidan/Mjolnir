@@ -77,7 +77,7 @@ export default function AppBar() {
               <button
                 type="button"
                 onClick={() => handleSlide(i)}
-                className="px-4 py-2 text-sm font-semibold transition active:scale-95"
+                className="px-4 py-2 text-sm font-semibold transition active:scale-95 hover:cursor-pointer hover:opacity-60 "
               >
                 {item.label}
               </button>
@@ -91,7 +91,7 @@ export default function AppBar() {
                   localStorage.setItem("current-slide", i.toString());
                 }}
                 href="/"
-                className="px-4 py-2 text-sm font-semibold transition active:scale-95"
+                className="px-4 py-2 text-sm font-semibold transition active:scale-95 hover:cursor-pointer hover:opacity-60"
               >
                 {item.label}
               </a>
