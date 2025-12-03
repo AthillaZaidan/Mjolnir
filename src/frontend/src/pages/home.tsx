@@ -4,7 +4,7 @@ export default function Home() {
       <div className="relative z-10">
         <h1>Mjolnir</h1>
         <p>Linear Algebra & Geometry</p>
-      </div>
+      </div> 
     </div>
   );
 }

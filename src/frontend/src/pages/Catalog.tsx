@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useSearch } from "../hooks/useSearch";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface IBook {
   id: string;
@@ -113,21 +114,29 @@ export default function Catalog() {
           )}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[80svw] min-h-svh mx-auto">
             {matchingBooks.map((book, i) => (
-              <Link
-                to={`/books/${book.id}`}
+              <motion.div
                 key={i}
-                className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3}}
+                whileHover={{ scale: 1.05, y: -5 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <img
-                  src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
-                  className="w-full flex-1 rounded-md object-cover"
-                />
-                <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-                  <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
-                    {book.title}
-                  </p>
-                </div>
-              </Link>
+                <Link
+                  to={`/books/${book.id}`}
+                  className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5 block"
+                >
+                  <img
+                    src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                    className="w-full flex-1 rounded-md object-cover"
+                  /> 
+                  <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                    <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                      {book.title}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
             {matchingBooks.length > 0 && !imageOrText && <Pagination />}
           </div>
@@ -146,21 +155,29 @@ export default function Catalog() {
           <p className="font-semibold text-3xl mb-12">Similar books</p>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 max-w-[80svw] min-h-svh w-fit mx-auto">
             {books.map((book, i) => (
-              <Link
-                to={`/books/${book.id}`}
+              <motion.div
                 key={i}
-                className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+                initial={{ opacity: 0, scale: 0.9, }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, }}
+                whileHover={{ scale: 1.05, y: -5 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <img
-                  src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
-                  className="w-full flex-1 rounded-md object-cover"
-                />
-                <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
-                  <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
-                    {book.title}
-                  </p>
-                </div>
-              </Link>
+                <Link
+                  to={`/books/${book.id}`}
+                  className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-[80svw] sm:flex-col sm:aspect-4/5"
+                >
+                  <img
+                    src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
+                    className="w-full flex-1 rounded-md object-cover"
+                  />
+                  <div className="flex items-center text-center overflow-hidden min-h-0 sm:mt-auto sm:min-h-20 lg:min-h-24">
+                    <p className="text-lg w-full lg:text-xl line-clamp-2 lg:line-clamp-3 text-wrap wrap-break-word text-center font-semibold">
+                      {book.title}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </>
