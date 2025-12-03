@@ -170,7 +170,7 @@ func main() {
 
 	if len(imageIDs) > 0 {
 		firstPath := "data/"+mapper[imageIDs[0]].Cover
-		if img, err := preprocess.LoadJPG(firstPath); err == nil {
+		if img, err := preprocess.LoadIMG(firstPath); err == nil {
 			bounds := img.Bounds()
 			coverW = bounds.Dx()
 			coverH = bounds.Dy()
