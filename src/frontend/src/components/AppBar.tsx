@@ -27,11 +27,13 @@ export default function AppBar() {
   return (
     <>
       <div className="fixed top-0 z-50 flex h-16 w-full items-center justify-between gap-4 px-4 bg-gray-900">
-        <img
-          src="/mascot.png"
-          alt="Mjolnir"
-          className="h-12 w-12 max-md:hidden"
-        />
+        <a href="/">
+          <img
+            src="/mascot.png"
+            alt="Mjolnir"
+            className="h-12 w-12 max-md:hidden"
+            />
+          </a>
 
         {isHome && (
           <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md gap-3 items-center">
