@@ -52,5 +52,5 @@ docker pull jsndwrd/mjolnir-frontend:latest
 
 docker run -d --name mjolnir-backend -p 21232:21232 -e FRONTEND_URL=http://103.150.227.154:21231 -e PORT=21232 -v ~/apps/algeo-izin/data:/app/data:ro jsndwrd/mjolnir:latest
 
-docker run -d --name mjolnir-frontend -p 21231:80 jsndwrd/mjolnir-frontend:latest
+docker run -d --name mjolnir-frontend -p 21231:80 -e VITE_API_URL=http://103.150.227.154:21232 jsndwrd/mjolnir-frontend:latest
 ```
