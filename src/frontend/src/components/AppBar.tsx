@@ -31,9 +31,9 @@ export default function AppBar() {
           <img
             src="/mascot.png"
             alt="Mjolnir"
-            className="h-12 w-12 max-md:hidden"
-            />
-          </a>
+            className={`h-12 w-12 ${!!isHome ? "max-md:hidden" : ""}`}
+          />
+        </a>
 
         {isHome && (
           <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md gap-3 items-center">
@@ -76,7 +76,11 @@ export default function AppBar() {
               className="lg:hidden p-2 text-white transition active:scale-95 hover:opacity-60"
               aria-label="Toggle menu"
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isMenuOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
             </button>
           </div>
         )}
@@ -118,51 +122,56 @@ export default function AppBar() {
             className="lg:hidden p-2 text-white transition active:scale-95 hover:opacity-60"
             aria-label="Toggle menu"
           >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {isMenuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
           </button>
         )}
       </div>
 
       {/* Mobile Menu Popup */}
-      {isMenuOpen && (
+
+      <div
+        className={`fixed inset-0 z-40 backdrop-blur-xs lg:hidden ${
+          isMenuOpen ? "translate-x-0" : "translate-x-full"
+        } transition duration-300`}
+        onClick={() => setIsMenuOpen(false)}
+      >
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setIsMenuOpen(false)}
+          className="fixed right-0 top-0 h-full w-64 bg-gray-900 shadow-xl transform transition-transform duration-300"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="fixed right-0 top-0 h-full w-64 bg-gray-900 shadow-xl transform transition-transform duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex flex-col gap-2 pt-20 px-4">
-              {!!isHome &&
-                menu.map((item, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => handleSlide(i)}
-                    className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg"
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              {!isHome &&
-                menu.map((item, i) => (
-                  <a
-                    key={i}
-                    onClick={() => {
-                      localStorage.setItem("current-slide", i.toString());
-                      setIsMenuOpen(false);
-                    }}
-                    href="/"
-                    className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg block"
-                  >
-                    {item.label}
-                  </a>
-                ))}
-            </div>
+          <div className="flex flex-col gap-2 pt-20 px-4">
+            {!!isHome &&
+              menu.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handleSlide(i)}
+                  className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg"
+                >
+                  {item.label}
+                </button>
+              ))}
+            {!isHome &&
+              menu.map((item, i) => (
+                <a
+                  key={i}
+                  onClick={() => {
+                    localStorage.setItem("current-slide", i.toString());
+                    setIsMenuOpen(false);
+                  }}
+                  href="/"
+                  className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg block"
+                >
+                  {item.label}
+                </a>
+              ))}
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 }
