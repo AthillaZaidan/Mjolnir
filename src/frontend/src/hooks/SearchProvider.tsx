@@ -87,22 +87,48 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const fetchBooksByImage = useCallback(
-    async (image: File) => {
+  const fetchBooksByFile = useCallback(
+    async (file: File) => {
       setImageOrText(true);
       setIsLoading(true);
       setError(null);
-      try {
-        const formData = new FormData();
-        formData.append("image", image);
+      
+      const isImage = file.type.startsWith('image/');
+      const isText = file.type === 'text/plain' || file.name.endsWith('.txt');
+      
+      if (!isImage && !isText) {
+        toast.error("Please upload an image or text file.");
+        setIsLoading(false);
+        setImageOrText(false);
+        return;
+      }
 
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/image`, {
-          method: "POST",
-          body: formData,
-        });
+      try {
+        let res: Response;
+        
+        if (isImage) {
+          const formData = new FormData();
+          formData.append("image", file);
+          res = await fetch(`${import.meta.env.VITE_API_URL}/image`, {
+            method: "POST",
+            body: formData,
+          });
+        } else {
+          // Text file
+          const text = await file.text();
+          res = await fetch(`${import.meta.env.VITE_API_URL}/text`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ text }),
+          });
+        }
+        
         if (!res.ok) {
+          toast.error(`Failed to process ${isImage ? 'image' : 'text'} file.`);
           setImageOrText(false);
-          // throw new Error(`Fetch gagal: ${res.status}`);
+          return;
         }
 
         const data = (await res.json()) as IImageSearchResponse;
@@ -112,7 +138,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         setOffset(0);
         setImageOrText(true);
       } catch (err) {
-        toast.error("Failed to get books by image.");
+        toast.error("Failed to process file.");
         setError(err instanceof Error ? err.message : "Error");
         setBooks([]);
       } finally {
@@ -168,7 +194,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       prevPage,
       imageOrText,
       setImageOrText,
-      fetchBooksByImage,
+      fetchBooksByFile,
     }),
     [
       query,
@@ -185,7 +211,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       error,
       imageOrText,
       setImageOrText,
-      fetchBooksByImage,
+      fetchBooksByFile,
     ]
   );
 

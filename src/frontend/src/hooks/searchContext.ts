@@ -17,7 +17,7 @@ export type SearchContextProps = {
   prevPage: () => void;
   imageOrText: boolean;
   setImageOrText: Dispatch<SetStateAction<boolean>>;
-  fetchBooksByImage: (image: File) => Promise<void>;
+  fetchBooksByFile: (file: File) => Promise<void>;
 };
 
 export const SearchContext = createContext<SearchContextProps | null>(null);
