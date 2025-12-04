@@ -1,7 +1,7 @@
 import { useLocation } from "react-router";
 import { useSearch } from "../hooks/useSearch";
-import { ImageUp, Search, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ImageUp, FileUp, Search, Menu, X, Upload, ChevronDown } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
 
 const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
 
@@ -11,6 +11,10 @@ export default function AppBar() {
   const isHome = pathname === "/";
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUploadDropdownOpen, setIsUploadDropdownOpen] = useState(false);
+  const uploadDropdownRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
 
   const handleSlide = (i: number) => {
     window.dispatchEvent(new CustomEvent("slides", { detail: i }));
@@ -24,6 +28,24 @@ export default function AppBar() {
     });
   }, [uploadFile, fetchBooksByFile]);
 
+  // Close upload dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (uploadDropdownRef.current && !uploadDropdownRef.current.contains(event.target as Node)) {
+        setIsUploadDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleFileUpload = (file: File | null) => {
+    if (!file) return;
+    setUploadFile(file);
+    setIsUploadDropdownOpen(false);
+    handleSlide(1);
+  };
+
   return (
     <>
       <div className="fixed top-0 z-50 flex h-16 w-full items-center justify-between gap-4 px-4 bg-gray-900">
@@ -36,22 +58,118 @@ export default function AppBar() {
           </a>
 
         {isHome && (
-          <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md gap-3 items-center">
-            <label className="inline-flex items-center cursor-pointer p-2 hover:opacity-60 transition">
-              <input
-                type="file"
-                accept="image/jpeg, image/png, image/jpg, text/plain, .txt"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
-                  if (!file) return;
-                  setUploadFile(file);
-                  e.target.value = "";
-                  handleSlide(1);
-                }}
-              />
-              <ImageUp className="h-5 w-5" />
-            </label>
+          <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md xl:max-w-lg gap-2 items-center px-2">
+            
+            {/* Desktop: Tombol Upload Gambar & Dokumen terpisah */}
+            <div className="hidden sm:flex items-center gap-1">
+              {/* Upload Image Button */}
+              <label 
+                className="inline-flex items-center cursor-pointer p-2 hover:bg-white/10 rounded-lg transition"
+                title="Upload Gambar"
+              >
+                <input
+                  type="file"
+                  accept="image/jpeg, image/png, image/jpg"
+                  className="sr-only"
+                  onChange={(e) => {
+                    handleFileUpload(e.target.files?.[0] ?? null);
+                    e.target.value = "";
+                  }}
+                />
+                <ImageUp className="h-5 w-5" />
+              </label>
+
+              {/* Upload Document Button */}
+              <label 
+                className="inline-flex items-center cursor-pointer p-2 hover:bg-white/10 rounded-lg transition"
+                title="Upload Dokumen"
+              >
+                <input
+                  type="file"
+                  accept="text/plain, .txt"
+                  className="sr-only"
+                  onChange={(e) => {
+                    handleFileUpload(e.target.files?.[0] ?? null);
+                    e.target.value = "";
+                  }}
+                />
+                <FileUp className="h-5 w-5" />
+              </label>
+            </div>
+
+            {/* Mobile: Dropdown Upload */}
+            <div className="relative sm:hidden" ref={uploadDropdownRef}>
+              <button
+                onClick={() => setIsUploadDropdownOpen(!isUploadDropdownOpen)}
+                className={`
+                  flex items-center gap-1 p-2 rounded-lg transition
+                  ${isUploadDropdownOpen ? 'bg-white/20' : 'hover:bg-white/10'}
+                `}
+                aria-label="Upload options"
+              >
+                <Upload className="h-5 w-5" />
+                <ChevronDown 
+                  className={`h-3 w-3 transition-transform duration-200 ${isUploadDropdownOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {/* Dropdown Menu */}
+              {isUploadDropdownOpen && (
+                <div className="absolute left-0 top-full mt-2 w-56 bg-gray-800 border border-gray-700 rounded-xl shadow-xl shadow-black/50 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                  {/* Upload Image Option */}
+                  <button
+                    onClick={() => imageInputRef.current?.click()}
+                    className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700/70 transition-colors text-left"
+                  >
+                    <div className="p-2 rounded-lg bg-white/10">
+                      <ImageUp className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-200">Upload Gambar</p>
+                      <p className="text-xs text-gray-500">Cari by cover</p>
+                    </div>
+                  </button>
+
+                  {/* Upload Document Option */}
+                  <button
+                    onClick={() => docInputRef.current?.click()}
+                    className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700/70 transition-colors text-left"
+                  >
+                    <div className="p-2 rounded-lg bg-white/10">
+                      <FileUp className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-200">Upload Dokumen</p>
+                      <p className="text-xs text-gray-500">Cari by isi</p>
+                    </div>
+                  </button>
+
+                  {/* Hidden File Inputs */}
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/jpeg, image/png, image/jpg"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleFileUpload(e.target.files?.[0] ?? null);
+                      e.target.value = "";
+                    }}
+                  />
+                  <input
+                    ref={docInputRef}
+                    type="file"
+                    accept="text/plain, .txt"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleFileUpload(e.target.files?.[0] ?? null);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Search Input */}
             <div className="pointer-events-auto flex-1">
               <div className="relative text-white">
                 <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
@@ -71,6 +189,8 @@ export default function AppBar() {
                 />
               </div>
             </div>
+
+            {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="lg:hidden p-2 text-white transition active:scale-95 hover:opacity-60"
@@ -124,45 +244,74 @@ export default function AppBar() {
       </div>
 
       {/* Mobile Menu Popup */}
-      {isMenuOpen && (
+      <div
+        className={`fixed inset-0 z-40 lg:hidden transition-all duration-300 ease-out ${
+          isMenuOpen 
+            ? 'opacity-100 pointer-events-auto' 
+            : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setIsMenuOpen(false)}
+      >
+        {/* Backdrop */}
+        <div className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
+          isMenuOpen ? 'opacity-100' : 'opacity-0'
+        }`} />
+        
+        {/* Sidebar */}
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setIsMenuOpen(false)}
+          className={`fixed right-0 top-0 h-full w-64 bg-gray-900 shadow-xl transition-transform duration-300 ease-out ${
+            isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="fixed right-0 top-0 h-full w-64 bg-gray-900 shadow-xl transform transition-transform duration-300"
-            onClick={(e) => e.stopPropagation()}
+          {/* Close Button */}
+          <button
+            onClick={() => setIsMenuOpen(false)}
+            className="absolute top-4 right-4 p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
+            aria-label="Close menu"
           >
-            <div className="flex flex-col gap-2 pt-20 px-4">
-              {!!isHome &&
-                menu.map((item, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => handleSlide(i)}
-                    className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg"
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              {!isHome &&
-                menu.map((item, i) => (
-                  <a
-                    key={i}
-                    onClick={() => {
-                      localStorage.setItem("current-slide", i.toString());
-                      setIsMenuOpen(false);
-                    }}
-                    href="/"
-                    className="px-4 py-3 text-left text-sm font-semibold transition active:scale-95 hover:bg-white/10 rounded-lg block"
-                  >
-                    {item.label}
-                  </a>
-                ))}
-            </div>
+            <X className="h-6 w-6" />
+          </button>
+
+          <div className="flex flex-col gap-1 pt-20 px-4">
+            {!!isHome &&
+              menu.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handleSlide(i)}
+                  className={`px-4 py-3 text-left text-sm font-semibold transition-all duration-200 hover:bg-white/10 rounded-lg transform ${
+                    isMenuOpen 
+                      ? 'translate-x-0 opacity-100' 
+                      : 'translate-x-8 opacity-0'
+                  }`}
+                  style={{ transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : '0ms' }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            {!isHome &&
+              menu.map((item, i) => (
+                <a
+                  key={i}
+                  onClick={() => {
+                    localStorage.setItem("current-slide", i.toString());
+                    setIsMenuOpen(false);
+                  }}
+                  href="/"
+                  className={`px-4 py-3 text-left text-sm font-semibold transition-all duration-200 hover:bg-white/10 rounded-lg block transform ${
+                    isMenuOpen 
+                      ? 'translate-x-0 opacity-100' 
+                      : 'translate-x-8 opacity-0'
+                  }`}
+                  style={{ transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : '0ms' }}
+                >
+                  {item.label}
+                </a>
+              ))}
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 }
