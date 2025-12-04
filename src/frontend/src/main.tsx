@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from "react-router";
-import { StrictMode } from "react";
+// import { StrictMode } from "react";
 import AppBar from "./components/AppBar";
 import Slides from "./pages/Slides";
 import GlassSlices from "./components/Glassmorphism";
@@ -44,9 +44,7 @@ const router = createBrowserRouter([
 ]);
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <SearchProvider>
-      <RouterProvider router={router} />
-    </SearchProvider>
-  </StrictMode>
+  <SearchProvider>
+    <RouterProvider router={router} />
+  </SearchProvider>
 );

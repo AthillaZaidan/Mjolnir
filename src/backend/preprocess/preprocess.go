@@ -76,7 +76,7 @@ func ProcessAllTexts(mapper Mapper, basePath string, ids []string) ([][]string, 
 	allTokens := make([][]string, n)
 	tokenCounts := make([]int, n)
 
-	numWorkers := 5
+	numWorkers := 8
 	var wg sync.WaitGroup
 
 	// Channel to distribute work
@@ -149,7 +149,7 @@ func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.D
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 
-	numWorkers := 5
+	numWorkers := 8
 	jobs := make(chan int, n)
 
 	for w := 0; w < numWorkers; w++ {

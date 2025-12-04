@@ -25,21 +25,6 @@ export default function Book() {
   const [book, setBook] = useState<Book>();
 
   useEffect(() => {
-    if (!book?.txt) return;
-    setText("");
-    const fetchText = async () => {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/data/${book?.txt}`
-      );
-
-      const text = await res.text();
-      setText(text);
-    };
-    fetchText();
-    // if (!books.length) fetchBooks(limit, offset, query);
-  }, [book?.txt]);
-
-  useEffect(() => {
     if (!id) return;
     const fetchRecommendation = async () => {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/books/${id}`);
@@ -50,6 +35,16 @@ export default function Book() {
       setBook(data.book);
     };
     fetchRecommendation();
+
+    const fetchText = async () => {
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL}/data/txt/${id}.txt`
+      );
+
+      const text = await res.text();
+      setText(text);
+    };
+    fetchText();
   }, [id]);
 
   return (
@@ -61,8 +56,12 @@ export default function Book() {
       <div className="grid grid-cols-6 max-md:grid-cols-1 p-6 gap-6">
         <div className="md:col-span-2 p-6 bg-glass md:max-h-[77svh] aspect-2/3 flex flex-col gap-6">
           <img
-            src={`${import.meta.env.VITE_API_URL}/data/${book?.cover}`}
+            src={
+              book?.cover &&
+              `${import.meta.env.VITE_API_URL}/data/${book.cover}`
+            }
             className="aspect-2/3 h-full w-auto rounded-md object-cover"
+            alt={book?.title}
           />
         </div>
         <div className="md:col-span-4 p-6 h-[77svh] bg-slate-200 rounded-xl text-black text-xs md:text-sm">
@@ -87,7 +86,7 @@ export default function Book() {
               >
                 <Link
                   to={`/books/${book.id}`}
-                  className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-56 lg:max-w-96 sm:flex-col sm:aspect-4/5 block"
+                  className="p-4 bg-glass flex h-auto flex-col-reverse gap-3 max-w-56 lg:max-w-96 sm:flex-col sm:aspect-4/5"
                 >
                   <img
                     src={`${import.meta.env.VITE_API_URL}/data/${book.cover}`}
@@ -105,5 +104,5 @@ export default function Book() {
         </div>
       </div>
     </div>
-  ); 
+  );
 }

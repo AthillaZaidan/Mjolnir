@@ -67,7 +67,7 @@ func FlattenGray(img *image.Gray) []float64 {
 	return vec
 }
 
-// Full pipeline for 200x300 JPG → grayscale → normalized vector
+// Full pipeline for 200x300 JPG -> grayscale -> normalized vector
 func ProcessCoverImage(basePath string, relPath string) ([]float64, error) {
 	path := filepath.Join(basePath, relPath)
 	img, err := LoadIMG(path)
