@@ -121,7 +121,7 @@ export default function AppBar() {
                     onClick={() => imageInputRef.current?.click()}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700/70 transition-colors text-left"
                   >
-                    <div className="p-2 rounded-lg bg-white/10">
+                    <div>
                       <ImageUp className="h-4 w-4" />
                     </div>
                     <div>
@@ -135,7 +135,7 @@ export default function AppBar() {
                     onClick={() => docInputRef.current?.click()}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700/70 transition-colors text-left"
                   >
-                    <div className="p-2 rounded-lg bg-white/10">
+                    <div>
                       <FileUp className="h-4 w-4" />
                     </div>
                     <div>
