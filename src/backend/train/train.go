@@ -85,14 +85,14 @@ func Build(mapper preprocess.Mapper, opts Options) (*Result, error) {
 	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, pathData, docIDs)
 	vocab, vocabList := preprocess.BuildVocabs(allTokens)
 	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-	tfIDF := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	idfWeights, tfIDF := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
 
 	if lsaK > len(docIDs) {
 		lsaK = len(docIDs)
 	}
 
 	lsa := algeo.NewLSAModel()
-	if err := lsa.Fit(&tfIDF, lsaK, docIDs, vocab, vocabList); err != nil {
+	if err := lsa.Fit(&tfIDF, lsaK, docIDs, vocab, vocabList, idfWeights); err != nil {
 		return nil, fmt.Errorf("train lsa: %w", err)
 	}
 	lsaDuration := time.Since(startLSA)

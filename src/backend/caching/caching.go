@@ -23,7 +23,7 @@ type pcaCache struct {
 	K int
 	D int
 	ImageVecs [][]float64
-	ImageIDs []string
+	ImageIDs  []string
 }
 
 type lsaCache struct {

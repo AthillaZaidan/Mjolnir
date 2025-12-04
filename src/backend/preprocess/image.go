@@ -79,16 +79,3 @@ func ProcessCoverImage(basePath string, relPath string) ([]float64, error) {
 	vec := FlattenGray(gray)
 	return vec, nil
 }
-
-// ProcessCoverImageWithCLAHE uses CLAHE for better local contrast
-func ProcessCoverImageWithCLAHE(basePath string, relPath string) ([]float64, error) {
-	path := filepath.Join(basePath, relPath)
-	img, err := LoadIMG(path)
-	if err != nil {
-		return nil, err
-	}
-
-	gray := ToGray(img)
-	vec := FlattenGray(gray)
-	return vec, nil
-}

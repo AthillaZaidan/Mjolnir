@@ -1,5 +1,5 @@
 import { createContext, type Dispatch, type SetStateAction } from "react";
-import type { Book } from "./SearchProvider";
+import type { Book, SearchType } from "./SearchProvider";
 
 export type SearchContextProps = {
   query: string;
@@ -17,7 +17,9 @@ export type SearchContextProps = {
   prevPage: () => void;
   imageOrText: boolean;
   setImageOrText: Dispatch<SetStateAction<boolean>>;
-  fetchBooksByImage: (image: File) => Promise<void>;
+  fetchBooksByFile: (file: File) => Promise<void>;
+  searchType: SearchType;
+  uploadedDocTitle: string | null;
 };
 
 export const SearchContext = createContext<SearchContextProps | null>(null);

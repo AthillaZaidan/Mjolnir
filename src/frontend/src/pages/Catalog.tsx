@@ -69,7 +69,7 @@ export const Pagination = () => {
 };
 
 export default function Catalog() {
-  const { query, books, isLoading, imageOrText, fetchBooks, setQuery } =
+  const { query, books, isLoading, imageOrText, fetchBooks, setQuery, searchType, uploadedDocTitle } =
     useSearch();
 
   const matchingBooks = useMemo(() => {
@@ -152,6 +152,11 @@ export default function Catalog() {
           >
             Clear results
           </button>
+          {searchType === "document" && uploadedDocTitle && (
+            <p className="text-lg text-gray-300 mb-4">
+              Searching for: <span className="font-semibold text-white">"{uploadedDocTitle}"</span>
+            </p>
+          )}
           <p className="font-semibold text-3xl mb-12">Similar books</p>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 max-w-[80svw] min-h-svh w-fit mx-auto">
             {books.map((book, i) => (
