@@ -125,8 +125,8 @@ export default function AppBar() {
                       <ImageUp className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-200">Upload Gambar</p>
-                      <p className="text-xs text-gray-500">Cari by cover</p>
+                      <p className="text-sm font-medium text-gray-200">Upload Cover</p>
+                      <p className="text-xs text-gray-500">Search by Cover</p>
                     </div>
                   </button>
 
@@ -139,8 +139,8 @@ export default function AppBar() {
                       <FileUp className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-200">Upload Dokumen</p>
-                      <p className="text-xs text-gray-500">Cari by isi</p>
+                      <p className="text-sm font-medium text-gray-200">Upload Book Content</p>
+                      <p className="text-xs text-gray-500">Search by Content</p>
                     </div>
                   </button>
 
