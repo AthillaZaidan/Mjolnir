@@ -407,7 +407,9 @@ func main() {
 				gray = resizeGray(gray, coverW, coverH)
 			}
 		}
-		vector := preprocess.FlattenGray(gray)
+		// Apply histogram equalization to match the preprocessing done on dataset
+		equalized := preprocess.HistogramEqualization(gray)
+		vector := preprocess.FlattenGray(equalized)
 
 		ids, scores, err := pcaModel.ComputeImageSimilarity(vector, 5)
 		if err != nil {
