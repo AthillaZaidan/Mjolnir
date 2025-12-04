@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
 
 export default function AppBar() {
-  const { query, setQuery, fetchBooksByImage, setImageOrText } = useSearch();
+  const { query, setQuery, fetchBooksByFile, setImageOrText } = useSearch();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleSlide = (i: number) => {
@@ -18,11 +18,11 @@ export default function AppBar() {
   };
 
   useEffect(() => {
-    if (!imageFile) return;
-    fetchBooksByImage(imageFile).finally(() => {
-      setImageFile(null);
+    if (!uploadFile) return;
+    fetchBooksByFile(uploadFile).finally(() => {
+      setUploadFile(null);
     });
-  }, [imageFile, fetchBooksByImage]);
+  }, [uploadFile, fetchBooksByFile]);
 
   return (
     <>
@@ -40,12 +40,12 @@ export default function AppBar() {
             <label className="inline-flex items-center cursor-pointer p-2 hover:opacity-60 transition">
               <input
                 type="file"
-                accept="image/jpeg, image/png"
+                accept="image/jpeg, image/png, image/jpg, text/plain, .txt"
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0] ?? null;
                   if (!file) return;
-                  setImageFile(file);
+                  setUploadFile(file);
                   e.target.value = "";
                   handleSlide(1);
                 }}
