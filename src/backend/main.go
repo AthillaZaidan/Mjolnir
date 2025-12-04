@@ -2,20 +2,26 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"image"
 	"log"
+	"mjolnir-backend/caching"
 	algeo "mjolnir-backend/math"
 	"mjolnir-backend/preprocess"
+	"mjolnir-backend/train"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 )
 
+const pathData = "data"
+
 var (
+	cacheLocation = pathData+"/"+"cache"
+	mapperPath = pathData+"/"+"mapper.json"
 	lsaModel *algeo.LSAModel
 	pcaModel *algeo.PCAModel
 	docIDs []string
@@ -108,169 +114,68 @@ func resizeGray(src *image.Gray, w, h int) *image.Gray {
 	return resize
 }
 
-func beginLSA(mapper preprocess.Mapper, orderedIDs []string) error {
-	docIDs = make([]string, len(orderedIDs))
-	copy(docIDs, orderedIDs)
-
-	fmt.Printf("Loaded %d documents\n", len(docIDs))
-
-	// Process all texts
-	fmt.Println("\n=== Processing Text Documents ===")
-	allTokens, tokenCounts := preprocess.ProcessAllTexts(mapper, "data", docIDs)
-
-	// Build vocabulary
-	vocab, vocabList := preprocess.BuildVocabs(allTokens)
-	fmt.Printf("✓ Vocabulary size: %d unique terms\n", len(vocab))
-
-	// Build term-document matrix
-	tdm, docFreq := preprocess.BuildTermDocumentMatrix(allTokens, vocab)
-	rows, cols := tdm.Dims()
-	fmt.Printf("✓ Term-Document Matrix: %d terms x %d documents\n", rows, cols)
-
-	// Compute TF-IDF
-	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
-	fmt.Printf("✓ TF-IDF matrix computed\n")
-
-	// Train LSA model
-	fmt.Println("\n=== Training LSA Model ===")
-	lsa := algeo.NewLSAModel()
-	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
-		panic(err)
+func setCoverSize(mapper preprocess.Mapper) {
+	ids := make([]string, 0, len(mapper))
+	for id := range mapper {
+		ids = append(ids, id)
+	}
+	if len(ids) == 0 {
+		return
 	}
 
-	lsaModel = lsa
+	sort.Strings(ids)
+	firstPath := filepath.Join(pathData, mapper[ids[0]].Cover)
+	if img, err := preprocess.LoadIMG(firstPath); err == nil {
+		bounds := img.Bounds()
+		coverW = bounds.Dx()
+		coverH = bounds.Dy()
+	}
+}
+
+func loadModels(mapper preprocess.Mapper) error {
+	if ok, err := caching.Exists(cacheLocation); err == nil && ok {
+		pca, lsa, err := caching.Load(cacheLocation)
+		if err == nil {
+			pcaModel = pca
+			lsaModel = lsa
+			docIDs = append([]string(nil), lsa.DocIDs...)
+			log.Printf("Cache from %s", cacheLocation)
+			return nil
+		}
+		log.Printf("Failed to load cache: %v", err)
+	} else if err != nil {
+		log.Printf("Rebuilding models: %v", err)
+	}
+
+	result, err := train.Build(mapper, train.Options{
+		LocationData: pathData,
+		PCAComponents: 50,
+		LSAComponents: 50,
+	})
+	if err != nil {
+		return err
+	}
+
+	pcaModel = result.PCA
+	lsaModel = result.LSA
+	docIDs = result.DocIDs
+	if result.CoverW > 0 && result.CoverH > 0 {
+		coverW = result.CoverW
+		coverH = result.CoverH
+	}
+
+	if err := caching.Save(cacheLocation, pcaModel, lsaModel); err != nil {
+		log.Printf("Caching failed: %v", err)
+	}
+
+	log.Printf("PCA: %v\nLSA: %v\nTotal: %v\n", result.PCADuration, result.LSADuration, result.PCADuration+result.LSADuration)
 	return nil
 }
 
-func main() {
-	frontendUrl = os.Getenv("FRONTEND_URL")
-	if frontendUrl == "" {
-		frontendUrl = "http://localhost:21231"
-	}
-
-	// Load mapper once for both tests
-	mapper, err := preprocess.LoadMapper("data/mapper.json")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println("PCA Test")
-
-	docIDs = make([]string, 0, len(mapper))
-	for id := range mapper {
-		docIDs = append(docIDs, id)
-	}
-	sort.Strings(docIDs)
-
-	// Process all covers
-	imageIDs := make([]string, 0, len(mapper))
-	for id := range mapper {
-		imageIDs = append(imageIDs, id)
-	}
-	sort.Strings(imageIDs)
-
-	if len(imageIDs) > 0 {
-		firstPath := "data/"+mapper[imageIDs[0]].Cover
-		if img, err := preprocess.LoadIMG(firstPath); err == nil {
-			bounds := img.Bounds()
-			coverW = bounds.Dx()
-			coverH = bounds.Dy()
-		}
-	}
-
-	vectors := make([][]float64, len(imageIDs))
-	for i, id := range imageIDs {
-		vect, err := preprocess.ProcessCoverImage("data", mapper[id].Cover)
-		if err != nil {
-			panic(fmt.Errorf("process cover %s: %w", id, err))
-		}
-		vectors[i] = vect
-	}
-
-	fmt.Printf("Loaded %d image vectors\n", len(vectors))
-
-	// Convert vectors → matrix X (d x N)
-	X := algeo.VectorsToMatrix(vectors)
-	fmt.Printf("Data matrix size: %d x %d\n", X.Rows(), X.Cols())
-
-	// Run PCA
-	startPCA := time.Now()
-	pca := algeo.NewPCAModel()
-	fmt.Println("\n=== Training PCA Model ===")
-	if err := pca.Fit(X, 50, 1e-12, 200); err != nil {
-		panic(err)
-	}
-
-	elapsedPCA := time.Since(startPCA)
-	fmt.Printf("✓ PCA training completed in: %v\n", elapsedPCA)
-
-	// Set image IDs for the model
-	if err := pca.SetImageIDs(imageIDs); err != nil {
-		panic(err)
-	}
-	pcaModel = pca
-	fmt.Printf("✓ Stored coefficient vectors for %d images\n", len(imageIDs))
-
-	// Test similarity search with first image
-	fmt.Println("\n=== Testing Image Similarity Search ===")
-	queryImage := vectors[0]
-	queryID := imageIDs[0]
-
-	fmt.Printf("Query image: %s (%s)\n", queryID, mapper[queryID].Title)
-
-	similarIDs, similarities, err := pca.ComputeImageSimilarity(queryImage, 5)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println("\nTop 5 most similar images:")
-	for i, id := range similarIDs {
-		title := "Unknown"
-		if entry, ok := mapper[id]; ok {
-			title = entry.Title
-		}
-		fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, title, id, similarities[i])
-	}
-
-	fmt.Println("\n=== PCA Summary ===")
-	fmt.Printf("✓ Processed %d images\n", len(vectors))
-	fmt.Printf("✓ Image dimensions: %d pixels\n", len(vectors[0]))
-	fmt.Printf("✓ Reduced to %d PCA components\n", pca.K)
-	fmt.Printf("✓ Total time: %v\n", elapsedPCA)
-
-	fmt.Println("LSA TEST")
-	startLSA := time.Now()
-
-	beginLSA(mapper, docIDs)
-
-	elapsedLSA := time.Since(startLSA)
-	fmt.Printf("✓ LSA model trained successfully in %v\n", elapsedLSA)
-	fmt.Printf("✓ Reduced to %d latent semantic components\n", lsaModel.K)
-
-	// Test: Find similar documents to first document
-	fmt.Println("\nFinding Similar Documents")
-	firstDocID := docIDs[4]
-	fmt.Printf("Query: '%s'\n", mapper[firstDocID].Title)
-
-	similarDocIDs, scores, ok := lsaModel.FindSimilarDocuments(firstDocID, 5)
-	if ok {
-		fmt.Println("\nTop 5 most similar documents:")
-		for i, id := range similarDocIDs {
-			fmt.Printf("  %d. %s (ID: %s, similarity: %.6f)\n", i+1, mapper[id].Title, id, scores[i])
-		}
-	}
-
-	fmt.Println("\nLSA Summary")
-	fmt.Printf("✓ Processed %d documents\n", len(docIDs))
-	// fmt.Printf("✓ Vocabulary: %d unique terms\n", len(vocab))
-	fmt.Printf("✓ LSA dimensions: %d components\n", lsaModel.K)
-	fmt.Printf("✓ Total processing time: %v\n", elapsedLSA)
-
-	fmt.Printf("✓ Image processing (PCA): %v\n", elapsedPCA)
-	fmt.Printf("✓ Text processing (LSA): %v\n", elapsedLSA)
-	fmt.Printf("✓ Total execution time: %v\n", elapsedPCA+elapsedLSA)
-
+func buildBooks(mapper preprocess.Mapper) ([]Book, map[string]Book) {
 	books := make([]Book, 0, len(mapper))
-	booksMap = make(map[string]Book, len(mapper))
+	result := make(map[string]Book, len(mapper))
+
 	for id, book := range mapper {
 		current := Book{
 			ID:    id,
@@ -279,10 +184,32 @@ func main() {
 			Txt:   book.Txt,
 		}
 		books = append(books, current)
-		booksMap[id] = current
+		result[id] = current
 	}
 
-	fs := http.FileServer(http.Dir("data"))
+	return books, result
+}
+
+func main() {
+	frontendUrl = os.Getenv("FRONTEND_URL")
+	if frontendUrl == "" {
+		frontendUrl = "http://localhost:21231"
+	}
+
+	mapper, err := preprocess.LoadMapper(mapperPath)
+	if err != nil {
+		panic(err)
+	}
+
+	setCoverSize(mapper)
+	if err := loadModels(mapper); err != nil {
+		panic(err)
+	}
+
+	books, bm := buildBooks(mapper)
+	booksMap = bm
+
+	fs := http.FileServer(http.Dir(pathData))
 	http.Handle("/data/", http.StripPrefix("/data/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
@@ -348,6 +275,8 @@ func main() {
 		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
+		startTime := time.Now()
+
 		id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/books/"), "/")
 		book, found := booksMap[id]
 		if !found {
@@ -376,6 +305,9 @@ func main() {
 			})
 		}
 
+		endTime := time.Since(startTime)
+		
+		log.Printf("LSAAAAA: %v\nTime taken: %v\n", similarDocIDs, endTime)
 		retResp(w, http.StatusOK, RecommendationResponse{
 			Status: "success",
 			Book: book,
@@ -387,6 +319,8 @@ func main() {
 		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		startTime := time.Now()
 
 		file, _, err := r.FormFile("image")
 		if err != nil {
@@ -407,9 +341,7 @@ func main() {
 				gray = resizeGray(gray, coverW, coverH)
 			}
 		}
-		// Apply histogram equalization to match the preprocessing done on dataset
-		equalized := preprocess.HistogramEqualization(gray)
-		vector := preprocess.FlattenGray(equalized)
+		vector := preprocess.FlattenGray(gray)
 
 		ids, scores, err := pcaModel.ComputeImageSimilarity(vector, 5)
 		if err != nil {
@@ -430,7 +362,9 @@ func main() {
 			}
 		}
 
-		log.Printf("PCAAAAA: %v", ids)
+		endTime := time.Since(startTime)
+
+		log.Printf("PCAAAAA: %v\nTime taken: %v\n", ids, endTime)
 		retResp(w, http.StatusOK, ImageResponse{
 			Status:  "success",
 			Results: books,
