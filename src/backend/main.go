@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"image"
+	_ "image/jpeg"
+	_ "image/png"
 	"log"
 	"mjolnir-backend/caching"
 	algeo "mjolnir-backend/math"
@@ -313,7 +315,7 @@ func main() {
 		}
 
 		endTime := time.Since(startTime)
-		
+
 		log.Printf("LSAAAAA: %v\nTime taken: %v\n", similarDocIDs, endTime)
 		retResp(w, http.StatusOK, RecommendationResponse{
 			Status:  "success",

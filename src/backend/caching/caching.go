@@ -31,6 +31,7 @@ type lsaCache struct {
 	DocRep denseData
 	DocNorm denseData
 	DocIDs []string
+	IdfWeights []float64
 	K int
 	Vocab map[string]int
 	VocabList []string
@@ -149,6 +150,7 @@ func toLSACache(model *algeo.LSAModel) lsaCache {
 		DocRep: newDenseData(model.DocRep),
 		DocNorm: newDenseData(model.DocNorm),
 		DocIDs: append([]string(nil), model.DocIDs...),
+		IdfWeights: append([]float64(nil), model.IdfWeights...),
 		K: model.K,
 		Vocab: vocabCopy,
 		VocabList: append([]string(nil), model.VocabList...),
@@ -170,6 +172,7 @@ func (c lsaCache) toLSAModel() (*algeo.LSAModel, error) {
 		DocRep: docRep,
 		DocNorm: docNorm,
 		DocIDs: c.DocIDs,
+		IdfWeights: c.IdfWeights,
 		K: c.K,
 		Vocab: c.Vocab,
 		VocabList: c.VocabList,
