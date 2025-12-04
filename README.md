@@ -1,34 +1,15 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/WQhgEYKW)
+# Tugas Besar 2 Aljabar Linier dan Geometri
 
-# Template Tugas Besar 2 Aljabar Linier dan Geometri
+## Menjalankan Aplikasi
 
-## How to Develop
-
-The template base file structure is as below
-
-```
-root
-├───data
-├───docs
-├───src
-│   ├───backend
-│   └───frontend
-├───test
-├───.gitignore
-├───README.md
-└───LICENSE
-```
-
-## Running
-
-1. Frontend:
+1. Frontend (Port 21231):
 
 ```bash
 cd src/frontend
-bun run dev
+bun run dev --port 21231
 ```
 
-2. Backend:
+2. Backend (Port 21232):
 
 ```bash
 cd src/backend
@@ -42,12 +23,13 @@ go run .
 3. `src`: to store source code of the application. Includes `frontend` and `backend` to store each respective component of the app
 4. `test`: to store test cases
 
-### TUTOR DOKCERRR
+### Deployment pada Server
 
-1. login dulu
-2. build & push (sesuaikan sama account masing-masing)
+Pada deployment ini, digunakan docker containerization ke server Nginx
 
-# Sesuaiin sama IP masing-masing
+1. Login pada Docker Desktop
+2. Build & Push \
+   Sesuaikan tahap ini dengan username maupun url API masing-masing
 
 ```bash
 docker build -t jsndwrd/mjolnir-backend:latest . -f be.Dockerfile
@@ -59,9 +41,16 @@ docker build -t jsndwrd/mjolnir-frontend:latest \
 docker push jsndwrd/mjolnir-frontend:latest
 ```
 
-3. on server: (pastiin udah ada /data nya di server masing-masing)
+3. Pada server Nginx \
+   Copy file `docker-compose.yml` ke dalam suatu folder dalam server.\
+   Pada folder tersebut juga, pastikan sudah memiliki folder `data` yang berisikan `mapper.json`, `cover`, dan `txt`\
+   Selain itu, jika server memiliki spesifikasi CPU ataupun RAM yang tidak memadai, kita dapat menjalankan `go run ./cache` secara lokal lalu menyimpan cache `lsa.gob` dan `pca.gob` yang dihasilkan pada folder `data/cache` pada server.\
+   Selanjutnya, kita dapat melakukan pull & run docker containernya.
 
 ```bash
+docker pull jsndwrd/mjolnir-backend:latest
+docker pull jsndwrd/mjolnir-frontend:latest
+
 docker run -d --name mjolnir-backend \
   -p 21232:21232 \
   -e FRONTEND_URL=http://103.150.227.154:21231 \
