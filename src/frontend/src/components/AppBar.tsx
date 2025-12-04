@@ -36,39 +36,41 @@ export default function AppBar() {
         </a>
 
         {isHome && (
-          <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md gap-3 items-center">
-            <label className="inline-flex items-center cursor-pointer p-2 hover:opacity-60 transition">
-              <input
-                type="file"
-                accept="image/jpeg, image/png"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
-                  if (!file) return;
-                  setImageFile(file);
-                  e.target.value = "";
-                  handleSlide(1);
-                }}
-              />
-              <ImageUp className="h-5 w-5" />
-            </label>
-            <div className="pointer-events-auto flex-1">
-              <div className="relative text-white">
-                <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
-                  <Search className="h-4 w-4" />
-                </div>
+          <>
+            <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-md -translate-x-1/2 lg:max-w-md gap-3 items-center">
+              <label className="inline-flex items-center cursor-pointer p-2 hover:opacity-60 transition">
                 <input
-                  type="search"
-                  id="search"
-                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
-                  placeholder="Search"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setImageOrText(false);
+                  type="file"
+                  accept="image/jpeg, image/png"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    if (!file) return;
+                    setImageFile(file);
+                    e.target.value = "";
                     handleSlide(1);
                   }}
                 />
+                <ImageUp className="h-5 w-5" />
+              </label>
+              <div className="pointer-events-auto flex-1">
+                <div className="relative text-white">
+                  <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
+                    <Search className="h-4 w-4" />
+                  </div>
+                  <input
+                    type="search"
+                    id="search"
+                    className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
+                    placeholder="Search"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setImageOrText(false);
+                      handleSlide(1);
+                    }}
+                  />
+                </div>
               </div>
             </div>
             <button
@@ -82,7 +84,7 @@ export default function AppBar() {
                 <Menu className="h-6 w-6" />
               )}
             </button>
-          </div>
+          </>
         )}
 
         {/* Desktop Menu */}
