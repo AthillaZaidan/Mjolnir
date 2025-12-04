@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { ChevronDown, FileUp, ImageUp, Menu, Search, Upload, X } from "lucide-react";
+import {
+  ChevronDown,
+  FileUp,
+  ImageUp,
+  Menu,
+  Search,
+  Upload,
+  X,
+} from "lucide-react";
 import { useSearch } from "../hooks/useSearch";
 
 const menu = [{ label: "Home" }, { label: "Catalog" }, { label: "About" }];
@@ -32,7 +40,10 @@ export default function AppBar() {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (uploadDropdownRef.current && !uploadDropdownRef.current.contains(event.target as Node)) {
+      if (
+        uploadDropdownRef.current &&
+        !uploadDropdownRef.current.contains(event.target as Node)
+      ) {
         setIsUploadDropdownOpen(false);
       }
     }
@@ -50,16 +61,18 @@ export default function AppBar() {
   return (
     <>
       <div className="fixed top-0 z-50 flex h-16 w-full items-center gap-4 px-4 bg-gray-900">
-        <a href="/">
-          <img
-            src="/mascot.png"
-            alt="Mjolnir"
-            className={`h-12 w-12 ${!!isHome ? "max-md:hidden" : ""}`}
-          />
-        </a>
+        <div className="w-12 flex-none">
+          <a href="/">
+            <img
+              src="/mascot.png"
+              alt="Mjolnir"
+              className={`h-12 w-12 ${!!isHome ? "max-md:hidden" : ""}`}
+            />
+          </a>
+        </div>
 
         {isHome && (
-          <div className="flex fixed left-1/2 top-2 z-20 w-full max-w-sm -translate-x-1/2 lg:max-w-md xl:max-w-lg gap-2 items-center px-2">
+          <div className="flex md:absolute md:left-1/2 top-2 md:-translate-x-1/2 max-md:flex-1 max-md:w-full items-center gap-2 px-2 md:w-[90%] md:max-w-2xl">
             {/* Desktop upload buttons */}
             <div className="hidden sm:flex items-center gap-1">
               <label
@@ -96,7 +109,10 @@ export default function AppBar() {
             </div>
 
             {/* Mobile upload dropdown */}
-            <div className="relative sm:hidden" ref={uploadDropdownRef}>
+            <div
+              className="relative sm:hidden shrink-0"
+              ref={uploadDropdownRef}
+            >
               <button
                 onClick={() => setIsUploadDropdownOpen(!isUploadDropdownOpen)}
                 className={`flex items-center gap-1 p-2 rounded-lg transition ${
@@ -122,7 +138,9 @@ export default function AppBar() {
                       <ImageUp className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-200">Upload Cover</p>
+                      <p className="text-sm font-medium text-gray-200">
+                        Upload Cover
+                      </p>
                       <p className="text-xs text-gray-500">Search by Cover</p>
                     </div>
                   </button>
@@ -135,7 +153,9 @@ export default function AppBar() {
                       <FileUp className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-gray-200">Upload Book Content</p>
+                      <p className="text-sm font-medium text-gray-200">
+                        Upload Book Content
+                      </p>
                       <p className="text-xs text-gray-500">Search by Content</p>
                     </div>
                   </button>
@@ -165,7 +185,7 @@ export default function AppBar() {
             </div>
 
             {/* Search Input */}
-            <div className="pointer-events-auto flex-1">
+            <div className="pointer-events-auto flex-1 min-w-0 w-full">
               <div className="relative text-white">
                 <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
                   <Search className="h-4 w-4" />
@@ -173,7 +193,7 @@ export default function AppBar() {
                 <input
                   type="search"
                   id="search"
-                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
+                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none max-xl:max-w-lg"
                   placeholder="Search"
                   value={query}
                   onChange={(event) => {
@@ -223,14 +243,20 @@ export default function AppBar() {
           className="ml-auto lg:hidden p-2 text-white transition active:scale-95 hover:opacity-60"
           aria-label="Toggle menu"
         >
-          {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {isMenuOpen ? (
+            <X className="h-6 w-6" />
+          ) : (
+            <Menu className="h-6 w-6" />
+          )}
         </button>
       </div>
 
       {/* Mobile Menu Popup */}
       <div
         className={`fixed inset-0 z-40 lg:hidden transition-all duration-300 ease-out ${
-          isMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          isMenuOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setIsMenuOpen(false)}
       >
@@ -262,9 +288,13 @@ export default function AppBar() {
                   type="button"
                   onClick={() => handleSlide(i)}
                   className={`px-4 py-3 text-left text-sm font-semibold transition-all duration-200 hover:bg-white/10 rounded-lg transform ${
-                    isMenuOpen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
+                    isMenuOpen
+                      ? "translate-x-0 opacity-100"
+                      : "translate-x-8 opacity-0"
                   }`}
-                  style={{ transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : "0ms" }}
+                  style={{
+                    transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : "0ms",
+                  }}
                 >
                   {item.label}
                 </button>
@@ -279,9 +309,13 @@ export default function AppBar() {
                   }}
                   href="/"
                   className={`px-4 py-3 text-left text-sm font-semibold transition-all duration-200 hover:bg-white/10 rounded-lg block transform ${
-                    isMenuOpen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
+                    isMenuOpen
+                      ? "translate-x-0 opacity-100"
+                      : "translate-x-8 opacity-0"
                   }`}
-                  style={{ transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : "0ms" }}
+                  style={{
+                    transitionDelay: isMenuOpen ? `${(i + 1) * 75}ms` : "0ms",
+                  }}
                 >
                   {item.label}
                 </a>
