@@ -133,13 +133,13 @@ func beginLSA(mapper preprocess.Mapper, orderedIDs []string) error {
 	fmt.Printf("✓ Term-Document Matrix: %d terms x %d documents\n", rows, cols)
 
 	// Compute TF-IDF
-	tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
+	idf, tf_idf := algeo.Build_TF_IDF(tdm, tokenCounts, docFreq)
 	fmt.Printf("✓ TF-IDF matrix computed\n")
 
 	// Train LSA model
 	fmt.Println("\n=== Training LSA Model ===")
 	lsa := algeo.NewLSAModel()
-	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList); err != nil {
+	if err := lsa.Fit(&tf_idf, 50, docIDs, vocab, vocabList, idf); err != nil {
 		panic(err)
 	}
 
@@ -366,12 +366,14 @@ func main() {
 			return
 		}
 
+		log.Printf("LSA Recommendations for book %s (%s):", id, book.Title)
 		recommendation := make([]RecommendationBook, 0, 5)
 		for i, docID := range similarDocIDs {
 			current, check := booksMap[docID]
 			if !check {
 				continue
 			}
+			log.Printf("  %d. %s (ID: %s, score: %.6f)", i+1, current.Title, docID, scores[i])
 			recommendation = append(recommendation, RecommendationBook{
 				ID:    current.ID,
 				Title: current.Title,
@@ -478,9 +480,11 @@ func main() {
 			return
 		}
 
+		log.Printf("LSA Text search results:")
 		results := make([]RecommendationBook, 0, len(similarIDs))
 		for i, docID := range similarIDs {
 			if book, ok := booksMap[docID]; ok {
+				log.Printf("  %d. %s (ID: %s, score: %.6f)", i+1, book.Title, docID, scores[i])
 				results = append(results, RecommendationBook{
 					ID:    book.ID,
 					Title: book.Title,
