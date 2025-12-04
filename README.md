@@ -35,9 +35,7 @@ Pada deployment ini, digunakan docker containerization ke server Nginx
 docker build -t jsndwrd/mjolnir-backend:latest . -f be.Dockerfile
 docker push jsndwrd/mjolnir-backend:latest
 
-docker build -t jsndwrd/mjolnir-frontend:latest \
-  --build-arg VITE_API_URL=http://103.150.227.154:21232 \
-  -f fe.Dockerfile .
+docker build -t jsndwrd/mjolnir-frontend:latest --build-arg VITE_API_URL=http://103.150.227.154:21232 -f fe.Dockerfile .
 docker push jsndwrd/mjolnir-frontend:latest
 ```
 
@@ -45,21 +43,14 @@ docker push jsndwrd/mjolnir-frontend:latest
    Copy file `docker-compose.yml` ke dalam suatu folder dalam server.\
    Pada folder tersebut juga, pastikan sudah memiliki folder `data` yang berisikan `mapper.json`, `cover`, dan `txt`\
    Selain itu, jika server memiliki spesifikasi CPU ataupun RAM yang tidak memadai, kita dapat menjalankan `go run ./cache` secara lokal lalu menyimpan cache `lsa.gob` dan `pca.gob` yang dihasilkan pada folder `data/cache` pada server.\
-   Selanjutnya, kita dapat melakukan pull & run docker containernya.
+   Selanjutnya, kita dapat melakukan pull & run docker containernya.\
+   Pastikan juga bahwa konfigurasi Nginx sudah sesuai.
 
 ```bash
 docker pull jsndwrd/mjolnir-backend:latest
 docker pull jsndwrd/mjolnir-frontend:latest
 
-docker run -d --name mjolnir-backend \
-  -p 21232:21232 \
-  -e FRONTEND_URL=http://103.150.227.154:21231 \
-  -e VITE_API_URL=http://103.150.227.154:21232 \
-  -v ~/apps/algeo-izin/data:/app/data:ro \
-  jsndwrd/mjolnir:latest
+docker run -d --name mjolnir-backend -p 21232:21232 -e FRONTEND_URL=http://103.150.227.154:21231 -e PORT=21232 -v ~/apps/algeo-izin/data:/app/data:ro jsndwrd/mjolnir:latest
 
-docker run -d --name mjolnir-frontend \
-  -p 21231:80 \
-  jsndwrd/mjolnir-frontend:latest
-
+docker run -d --name mjolnir-frontend -p 21231:80 jsndwrd/mjolnir-frontend:latest
 ```
