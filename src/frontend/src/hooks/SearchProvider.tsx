@@ -38,6 +38,8 @@ export interface IImageSearchResponse {
 
 const bookLimit = 12;
 
+export type SearchType = "none" | "image" | "document";
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[]>([]);
@@ -47,6 +49,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageOrText, setImageOrText] = useState(false); // image true, false text
+  const [searchType, setSearchType] = useState<SearchType>("none");
+  const [uploadedDocTitle, setUploadedDocTitle] = useState<string | null>(null);
 
   const currentPage = useMemo(
     () => Math.floor(offset / limit) + 1,
@@ -103,6 +107,10 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Set search type
+      setSearchType(isImage ? "image" : "document");
+      setUploadedDocTitle(null);
+
       try {
         let res: Response;
         
@@ -114,8 +122,24 @@ export function SearchProvider({ children }: { children: ReactNode }) {
             body: formData,
           });
         } else {
-          // Text file
+          // Text file - extract title from first line
           const text = await file.text();
+          let firstLine = text.split('\n')[0]?.trim() || file.name.replace('.txt', '');
+          
+          // Remove trailing asterisks and clean up
+          firstLine = firstLine.replace(/\*+\s*$/, '').trim();
+          
+          // Convert to Title Case (capitalize first letter of each word)
+          const formatTitle = (str: string) => {
+            return str
+              .toLowerCase()
+              .split(' ')
+              .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(' ');
+          };
+          
+          setUploadedDocTitle(formatTitle(firstLine));
+          
           res = await fetch(`${import.meta.env.VITE_API_URL}/text`, {
             method: "POST",
             headers: {
@@ -195,6 +219,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       imageOrText,
       setImageOrText,
       fetchBooksByFile,
+      searchType,
+      uploadedDocTitle,
     }),
     [
       query,
@@ -212,6 +238,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       imageOrText,
       setImageOrText,
       fetchBooksByFile,
+      searchType,
+      uploadedDocTitle,
     ]
   );
 
