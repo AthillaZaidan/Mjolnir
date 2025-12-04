@@ -54,7 +54,7 @@ func ToGray(img image.Image) *image.Gray {
 * histogram eq normalize the image contrast 
 * gunakan metode ini untuk spreading pixel intentsities di range [0, 255]
 */
-func HistogramEqualization(img *image.Gray) *image.Grfoay {
+func HistogramEqualization(img *image.Gray) *image.Gray {
 	bounds := img.Bounds()
 	w, h := bounds.Dx(), bounds.Dy()
 	totalPixels := float64(w * h)
