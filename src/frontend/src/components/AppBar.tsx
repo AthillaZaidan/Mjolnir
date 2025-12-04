@@ -68,7 +68,7 @@ export default function AppBar() {
         </div>
 
         {isHome && (
-          <div className="flex md:absolute md:left-1/2 md:-translate-x-1/2 flex-1 items-center gap-2 md:w-[80%] lg:w-[50%] md:max-w-2xl">
+          <div className="flex md:absolute md:left-1/2 md:-translate-x-1/2 flex-1 items-center gap-2 md:w-[90%] md:max-w-2xl">
             {/* Desktop upload buttons */}
             <div className="hidden md:flex items-center gap-1 shrink-0">
               <label
