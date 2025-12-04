@@ -60,21 +60,21 @@ export default function AppBar() {
 
   return (
     <>
-      <div className="fixed top-0 z-50 flex h-16 w-full items-center gap-4 px-4 bg-gray-900">
-        <div className="w-12 flex-none">
+      <div className="fixed top-0 z-50 flex h-16 w-full items-center gap-2 md:gap-4 px-2 md:px-4 bg-gray-900">
+        <div className={`w-12 flex-none ${isHome ? "max-md:hidden" : ""}`}>
           <a href="/">
             <img
               src="/mascot.png"
               alt="Mjolnir"
-              className={`h-12 w-12 ${!!isHome ? "max-md:hidden" : ""}`}
+              className="h-12 w-12"
             />
           </a>
         </div>
 
         {isHome && (
-          <div className="flex md:absolute md:left-1/2 top-2 md:-translate-x-1/2 max-md:flex-1 max-md:w-full items-center gap-2 px-2 md:w-[90%] md:max-w-2xl">
+          <div className="flex md:absolute md:left-1/2 md:-translate-x-1/2 flex-1 items-center gap-2 md:w-[90%] md:max-w-2xl">
             {/* Desktop upload buttons */}
-            <div className="hidden sm:flex items-center gap-1">
+            <div className="hidden md:flex items-center gap-1 shrink-0">
               <label
                 className="inline-flex items-center cursor-pointer p-2 hover:bg-white/10 rounded-lg transition"
                 title="Upload Gambar"
@@ -110,7 +110,7 @@ export default function AppBar() {
 
             {/* Mobile upload dropdown */}
             <div
-              className="relative sm:hidden shrink-0"
+              className="relative md:hidden shrink-0"
               ref={uploadDropdownRef}
             >
               <button
@@ -185,7 +185,7 @@ export default function AppBar() {
             </div>
 
             {/* Search Input */}
-            <div className="pointer-events-auto flex-1 min-w-0 w-full">
+            <div className="pointer-events-auto flex-1 min-w-0">
               <div className="relative text-white">
                 <div className="pointer-events-none absolute left-0 flex h-full items-center pl-3">
                   <Search className="h-4 w-4" />
@@ -193,7 +193,7 @@ export default function AppBar() {
                 <input
                   type="search"
                   id="search"
-                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none max-xl:max-w-lg"
+                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
                   placeholder="Search"
                   value={query}
                   onChange={(event) => {
