@@ -63,11 +63,7 @@ export default function AppBar() {
       <div className="fixed top-0 z-50 flex h-16 w-full items-center gap-2 md:gap-4 px-2 md:px-4 bg-gray-900">
         <div className={`w-12 flex-none ${isHome ? "max-md:hidden" : ""}`}>
           <a href="/">
-            <img
-              src="/mascot.png"
-              alt="Mjolnir"
-              className="h-12 w-12"
-            />
+            <img src="/mascot.png" alt="Mjolnir" className="h-12 w-12" />
           </a>
         </div>
 
@@ -193,7 +189,7 @@ export default function AppBar() {
                 <input
                   type="search"
                   id="search"
-                  className="block w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
+                  className="block w-full lg:max-w-md rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-gray-300 shadow-sm focus:border-slate-800 focus:ring-2 focus:ring-slate-800 focus:outline-none"
                   placeholder="Search"
                   value={query}
                   onChange={(event) => {
