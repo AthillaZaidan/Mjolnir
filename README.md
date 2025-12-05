@@ -39,6 +39,17 @@ Pada deployment ini, digunakan docker containerization ke server Nginx
    docker push jsndwrd/mjolnir-frontend:latest
    ```
 
+   Untuk local deployment sendiri, cukup gunakan command berikut tanpa melanjutkan ke langkah 3.\
+   Sesuaikan path backend dengan directory masing-masing
+
+   ```
+   docker build -t mjolnir-backend-local -f be.Dockerfile .
+   docker run --rm -p 21232:21232 -e FRONTEND_URL=http://localhost:21231 -v "<directory-root>/algeo2-mjolnir/src/backend/data:/app/data:ro" mjolnir-backend-local
+
+   docker build -t mjolnir-frontend-local --build-arg VITE_API_URL=http://localhost:21232 -f fe.Dockerfile .
+   docker run --rm -p 21231:80 mjolnir-frontend-local
+   ```
+
 3. Pada server Nginx \
    Copy file `docker-compose.yml` ke dalam suatu folder dalam server.\
    Pada folder tersebut juga, pastikan sudah memiliki folder `data` yang berisikan `mapper.json`, `cover`, dan `txt`\
@@ -55,17 +66,6 @@ Pada deployment ini, digunakan docker containerization ke server Nginx
    ----txt
    ----cover
    --docker-compose.yml
-   ```
-
-   Command Docker pada Local Environment:\
-   Sesuaikan path backend dengan directory masing-masing
-
-   ```
-   docker build -t mjolnir-backend-local -f be.Dockerfile .
-   docker run --rm -p 21232:21232 -e FRONTEND_URL=http://localhost:21231 -v "<directory-root>/algeo2-mjolnir/src/backend/data:/app/data:ro" mjolnir-backend-local
-
-   docker build -t mjolnir-frontend-local --build-arg VITE_API_URL=http://localhost:21232 -f fe.Dockerfile .
-   docker run --rm -p 21231:80 mjolnir-frontend-local
    ```
 
    Command Docker pada Server:
