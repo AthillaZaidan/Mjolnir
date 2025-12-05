@@ -444,7 +444,7 @@ File \texttt{main.go} berfungsi sebagai entry point aplikasi yang menginisialisa
     \end{verbatim}
 \end{itemize}
 
-\textbf{API Endpoints:}
+Adapun API Endpoints yang didefinisikan sebagai berikut.
 \begin{itemize}
     \item \texttt{GET /books} - Mengambil daftar buku dengan pagination (\texttt{limit}, \texttt{offset}) dan pencarian berdasarkan judul (\texttt{query})
     \item \texttt{GET /books/:id} - Mengambil detail buku beserta 5 rekomendasi serupa menggunakan LSA
@@ -499,7 +499,7 @@ type SVDResult struct {
 func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error)
 \end{verbatim}
 
-\textbf{Algoritma SVD:}
+Algoritma SVD yang diimplementasikan adalah sebagai berikut.
 \begin{enumerate}
     \item Hitung $X^T X$ (matriks $N \times N$)
     \item Lakukan eigendecomposition menggunakan Power Iteration untuk mendapatkan $k$ eigenvector terbesar
@@ -527,7 +527,8 @@ func (p *PCAModel) Transform(x []float64) ([]float64, error)
 func (p *PCAModel) ComputeImageSimilarity(queryImage []float64, topK int) ([]string, []float64, error)
 \end{verbatim}
 
-\textbf{Proses PCA Fit:}
+
+Fitting untuk model PCA dilakukan dengan langkah-langkah berikut.
 \begin{enumerate}
     \item \textbf{Centralization:} Kurangi mean dari setiap fitur (baris)
     \begin{verbatim}
@@ -561,32 +562,22 @@ func (lsa *LSAModel) FindSimilarDocuments(docID string, topK int) ([]string, []f
 func (lsa *LSAModel) SearchByText(tokens []string, topK int) ([]string, []float64, error)
 \end{verbatim}
 
-\textbf{Proses LSA:}
+Fitting untuk model LSA dilakukan dengan langkah-langkah berikut.
 \begin{enumerate}
-    \item Bangun matriks TF-IDF dari semua dokumen
-    \item Lakukan truncated SVD pada matriks TF-IDF
+    \item Bangun matriks TF-IDF dari semua dokumen.
+    \item Lakukan truncated SVD pada matriks TF-IDF.
     \item Hitung representasi dokumen: $D = V_k \Sigma_k$
-    \item Normalisasi setiap vektor dokumen untuk cosine similarity
+    \item Normalisasi setiap vektor dokumen untuk cosine similarity.
 \end{enumerate}
 
-\textbf{Text Search Process:}
-\begin{verbatim}
-func (lsa *LSAModel) SearchByText(tokens []string, topK int) {
-    // 1. Build query TF-IDF vector
-    for _, token := range tokens {
-        if idx, exists := lsa.Vocab[token]; exists {
-            queryTF[idx]++
-        }
-    }
-    // 2. Apply IDF weighting
-    queryTFIDF[idx] = (queryTF[idx] / totalTokens) * lsa.IdfWeights[idx]
-    
-    // 3. Project to LSA space: q_lsa = U_k.T x query_tfidf
-    qLSA.MulVec(lsa.SVD.U.T(), queryVec)
-    
-    // 4. Normalize and compute cosine similarity with all documents
-}
-\end{verbatim}
+Fungsi pencarian teks menggunakan LSA dilakukan dengan langkah-langkah berikut.
+\begin{enumerate}
+    \item Bangun vektor TF-IDF untuk query teks.
+    \item Proyeksikan ke ruang LSA: $q_{lsa} = U_k^T \times q_{tfidf}$
+    \item Normalisasi vektor query.
+    \item Hitung cosine similarity antara $q_{lsa}$ dengan semua dokumen.
+\end{enumerate}
+
 
 \paragraph{TF-IDF (\texttt{tf\_idf.go})}
 Implementasi Term Frequency-Inverse Document Frequency.
@@ -615,7 +606,7 @@ func FlattenGray(img *image.Gray) []float64 // 2D image to 1D vector
 func ProcessCoverImage(basePath, relPath string) ([]float64, error)
 \end{verbatim}
 
-\textbf{Grayscale Conversion:} Menggunakan formula luminosity standar
+Konversi ke grayscale menggunakan persamaan luminosity:
 \begin{verbatim}
 lum := 0.2126*R + 0.7152*G + 0.0722*B
 \end{verbatim}
@@ -636,8 +627,6 @@ func ProcessAllTexts(mapper Mapper, basePath string, ids []string) ([][]string, 
 func BuildVocabs(allTokens [][]string) (map[string]int, []string)
 func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.Dense, []int)
 \end{verbatim}
-
-\textbf{Parallel Processing:} Menggunakan banyak untuk memproses dokumen secara paralel.
 
 \paragraph{Mapper (\texttt{mapper.go})}
 Struktur data untuk mapping ID buku ke metadata.
@@ -675,7 +664,8 @@ type Result struct {
 func Build(mapper preprocess.Mapper, opts Options) (*Result, error)
 \end{verbatim}
 
-\textbf{Training Pipeline:}
+Pipeline untuk menjalankan training model adalah sebagai berikut.
+
 \begin{enumerate}
     \item Load semua cover image dan convert ke grayscale vectors
     \item Train PCA model dengan $k=50$ komponen
@@ -734,10 +724,10 @@ Normalize Document Representations & 2.00ms \\
 
 \begin{itemize}
     \item Jumlah dokumen: 523 buku
-    \item Parallel workers
-    \item Image Vector: $60,000$ dimensions ($200 \times 300$ pixels)
-    \item PCA Components: $k = 50$
-    \item LSA Components: $k = 50$
+    \item Parallel workers: 8
+    \item Vektor sampul: $60,000$ dimensions ($200 \times 300$ pixel)
+    \item Komponen PCA: $k = 50$
+    \item Komponen LSA: $k = 50$
 \end{itemize}
 
 Untuk kecepatan dalam memproses ini tergantung dengan kecepatan (Spesifikasi) dari device masing-masing.
@@ -777,13 +767,22 @@ Backend Mjolnir mengimplementasikan tiga algoritma utama: Singular Value Decompo
 
 Singular Value Decomposition (SVD) merupakan metode dekomposisi inti yang menjadi fondasi bagi PCA dan LSA pada sistem Mjolnir. Mengingat kompleksitas komputasi SVD standar yang tinggi untuk matriks berdimensi besar, implementasi pada sistem ini mengadopsi metode \textbf{Power Iteration} sebagai pendekatan numerik yang efisien untuk mengestimasi \textit{eigenvectors} dan \textit{eigenvalues} dominan.
 
-Metode Power Iteration merupakan algoritma iteratif yang digunakan untuk menghitung \textit{eigenvector} dominan (eigenvector dengan eigenvalue terbesar dalam nilai absolut) dari suatu matriks. Prinsip kerjanya didasarkan pada observasi bahwa perkalian berulang suatu vektor dengan matriks akan menyebabkan vektor tersebut secara bertahap \textit{align} dengan eigenvector dominan.
+Metode Power Iteration merupakan algoritma iteratif klasik untuk menghitung \textit{eigenvector} dominan dari suatu matriks. 
+Dasarnya, diberikan matriks $M$ dan vektor awal $x^{(0)}$, iterasi berulang $x^{(k)} = M x^{(k-1)}$ akan menyebabkan vektor tersebut secara bertahap \textit{align} dengan eigenvector dominan (eigenvector dengan eigenvalue terbesar dalam nilai absolut).
 
-Diberikan matriks simetris $M \in \mathbb{R}^{n \times n}$ dengan eigenpairs $(\lambda_1, v_1), (\lambda_2, v_2), \ldots, (\lambda_n, v_n)$ yang terurut sedemikian sehingga $|\lambda_1| > |\lambda_2| \geq \cdots \geq |\lambda_n|$. Untuk vektor awal sembarang $x^{(0)}$ yang tidak ortogonal terhadap $v_1$, iterasi:
+Diberikan matriks simetris $M \in \mathbb{R}^{n \times n}$ dengan eigendecomposition $M = V \Lambda V^T$, dimana $\Lambda = \text{diag}(\lambda_1, \ldots, \lambda_n)$ dengan $|\lambda_1| > |\lambda_2| \geq \cdots \geq |\lambda_n|$. Vektor awal $x^{(0)}$ dapat diekspansi dalam basis eigenvector:
+\[
+x^{(0)} = c_1 v_1 + c_2 v_2 + \cdots + c_n v_n
+\]
+Setelah $k$ iterasi power iteration, diperoleh:
+\[
+M^k x^{(0)} = c_1 \lambda_1^k v_1 + c_2 \lambda_2^k v_2 + \cdots + c_n \lambda_n^k v_n = \lambda_1^k \left( c_1 v_1 + c_2 \left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \cdots \right)
+\]
+Karena $|\lambda_j/\lambda_1| < 1$ untuk $j > 1$, maka suku-suku dengan $j > 1$ akan menghilang secara eksponensial, sehingga arah dari $M^k x^{(0)}$ konvergen ke $v_1$. Untuk stabilitas numerik, dilakukan normalisasi pada setiap iterasi:
 \[
 x^{(k+1)} = \frac{M x^{(k)}}{\|M x^{(k)}\|_2}
 \]
-akan konvergen ke $v_1$ seiring bertambahnya $k$. Laju konvergensi bergantung pada rasio $|\lambda_2/\lambda_1|$; semakin kecil rasio ini, semakin cepat konvergensinya.
+Laju konvergensi algoritma adalah $O\left(|\lambda_2/\lambda_1|^k\right)$; semakin kecil rasio eigenvalue terbesar kedua terhadap eigenvalue terbesar, semakin cepat konvergensinya [11].
 
 Untuk memperoleh lebih dari satu eigenpair, digunakan teknik \textbf{deflasi matriks}. Setelah eigenpair $(\lambda_i, v_i)$ ditemukan, matriks di-\textit{deflate} dengan menghilangkan kontribusi eigenvector tersebut:
 \[
@@ -843,8 +842,6 @@ C = \frac{1}{N} X X^T \in \mathbb{R}^{d \times d}
 
 Principal components adalah eigenvectors dari $C$ yang bersesuaian dengan eigenvalues terbesar. Namun, karena $d$ sangat besar (60000), komputasi langsung eigendecomposition pada $C$ tidak efisien. Sebagai alternatif, digunakan \textit{trick} SVD: dengan menerapkan SVD pada $X = U \Sigma V^T$, diperoleh bahwa kolom-kolom $U$ adalah eigenvectors dari $XX^T$ (proporsional dengan $C$).
 
-\textbf{Pipeline Preprocessing Gambar}
-
 Sebelum PCA diterapkan, setiap gambar sampul melalui tahapan preprocessing berikut:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
   \item \textbf{Pembacaan gambar}: File gambar (.jpg atau .png) dibaca menggunakan \textit{standard library} Go
@@ -858,8 +855,6 @@ Sebelum PCA diterapkan, setiap gambar sampul melalui tahapan preprocessing berik
   \item \textbf{Centering}: Vektor rata-rata $\mu$ dikurangkan dari setiap vektor gambar
 \end{enumerate}
 
-\textbf{Proses Training PCA}
-
 Proses training PCA dilakukan saat inisialisasi server dengan langkah-langkah:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
   \item Kumpulkan seluruh vektor gambar ter-\textit{center} ke dalam matriks $X \in \mathbb{R}^{60000 \times 523}$
@@ -870,8 +865,6 @@ Proses training PCA dilakukan saat inisialisasi server dengan langkah-langkah:
 \end{enumerate}
 
 Dengan $k = 50$ komponen, sistem mampu mempertahankan informasi visual yang cukup untuk membedakan sampul buku, memberikan \textit{trade-off} optimal antara akurasi representasi dan efisiensi komputasi.
-
-\textbf{Proses Query dan Pencarian Kemiripan}
 
 Ketika pengguna mengunggah gambar \textit{query}, sistem melakukan pencarian kemiripan dengan prosedur:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
@@ -904,7 +897,6 @@ di mana $k$ adalah jumlah topik laten yang dipertahankan. Dalam representasi ini
   \item $V_k \in \mathbb{R}^{n \times k}$: representasi dokumen dalam ruang semantik $k$-dimensional
 \end{itemize}
 
-\textbf{Pipeline Preprocessing Teks}
 
 Kualitas model LSA sangat bergantung pada preprocessing teks yang tepat. Pipeline preprocessing yang diterapkan meliputi:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
@@ -915,9 +907,7 @@ Kualitas model LSA sangat bergantung pada preprocessing teks yang tepat. Pipelin
   \item \textbf{Stopword removal}: Kata-kata umum yang tidak membawa informasi semantik signifikan (seperti ``the'', ``is'', ``and'') dihapus menggunakan daftar sekitar 315 \textit{stopwords} bahasa Inggris
 \end{enumerate}
 
-\textbf{Pembobotan TF-IDF}
-
-Matriks term-document dibobot menggunakan skema TF-IDF (\textit{Term Frequency-Inverse Document Frequency}) untuk memberikan bobot lebih tinggi pada kata-kata yang diskriminatif. Untuk term $t$ dalam dokumen $d$:
+Setelah preprocessing, matriks term-document dibobot menggunakan skema TF-IDF (\textit{Term Frequency-Inverse Document Frequency}) untuk memberikan bobot lebih tinggi pada kata-kata yang diskriminatif. Untuk term $t$ dalam dokumen $d$:
 \[
 \text{TF}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}
 \]
@@ -932,9 +922,7 @@ dengan $N$ adalah total dokumen dalam korpus dan $df_t$ adalah jumlah dokumen ya
 
 Matriks TF-IDF $A$ berukuran $m \times n$ dengan $m$ adalah ukuran vocabulary dan $n = 523$ dokumen.
 
-\textbf{Proses Training LSA}
-
-Proses training LSA dilakukan dengan tahapan:
+Proses training LSA dilakukan dengan tahapan-tahapan berikut.
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
   \item Konstruksi matriks TF-IDF $A$ dari seluruh korpus buku secara paralel
   \item Terapkan truncated SVD menggunakan Power Iteration untuk memperoleh $k = 50$ komponen laten
@@ -944,8 +932,6 @@ Proses training LSA dilakukan dengan tahapan:
 \end{enumerate}
 
 Pemilihan $k = 50$ didasarkan pada eksperimen empiris yang menunjukkan bahwa nilai tersebut memberikan keseimbangan optimal antara granularitas topik dan generalisasi semantik.
-
-\textbf{Rekomendasi Dokumen Serupa}
 
 Rekomendasi buku terkait dihasilkan dengan mengukur \textit{cosine similarity} antar embedding dokumen dalam ruang laten. Untuk dokumen \textit{query} $q$, proses rekomendasi adalah:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
@@ -958,8 +944,6 @@ Rekomendasi buku terkait dihasilkan dengan mengukur \textit{cosine similarity} a
   \item Urutkan dokumen berdasarkan skor similaritas secara descending
   \item Kembalikan 5 dokumen teratas (tidak termasuk dokumen query itu sendiri)
 \end{enumerate}
-
-\textbf{Query Folding untuk Pencarian Teks}
 
 Selain rekomendasi berbasis dokumen yang sudah ada, sistem juga mendukung pencarian menggunakan teks query baru yang diunggah pengguna. Proses \textit{query folding} untuk memproyeksikan query baru ke ruang semantik adalah:
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
@@ -1691,6 +1675,8 @@ di AkuMasukInkubatorITEDxITB.
 \item Docker Inc. ``Docker: Accelerated container application development.'' \url{https://www.docker.com/}.
 
 \item M. Turk and A. Pentland, ``Eigenfaces for recognition,'' \textit{Journal of Cognitive Neuroscience}, vol. 3, no. 1, pp. 71--86, Jan. 1991.
+
+\item D. Bindel, ``Lecture 17: Power iteration,'' CS 6210: Matrix Computations, Cornell University, Ithaca, NY, USA, Fall 2016. [Online]. Available: \url{https://www.cs.cornell.edu/~bindel/class/cs6210-f16/lec/2016-10-17.pdf}.
 
 \end{enumerate}
 
