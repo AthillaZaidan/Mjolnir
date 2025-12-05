@@ -1,6 +1,8 @@
 \documentclass[12pt,a4paper]{article}
 
 \usepackage[margin=2.5cm]{geometry}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[indonesian]{babel}
@@ -22,6 +24,7 @@
 \usepackage{indentfirst}
 \usepackage{longtable}
 \usepackage{array}
+
 
 
 % -------- Paragraph formatting (spec-like) --------
@@ -73,7 +76,7 @@
     {\large \textsc{EigenPustaka: Sistem Perpustakaan Digital dengan Rekomendasi Semantik dan Pencarian Visual Berbasis SVD}}\\[0.2cm]
     {\large \textsc{Semester I Tahun 2025/2026}}\\[2cm]
         
-        \vspace{0.5cm}
+    \includegraphics[height=8cm]{gomjolnir2.png}\\[2cm]
       
         
     {\large \textbf{Disusun oleh:}}\\[0.2cm]
@@ -98,8 +101,33 @@
 \newpage
 
 \section{Pendahuluan}
-\subsection{1.1 Latar Belakang Masalah}
-\addcontentsline{toc}{subsection}{1.1 Latar Belakang Masalah}
+\subsection{Kisah}
+Di Desa Konohagakure, hiduplah dua orang mahasiswa Teknik Informatika bernama Ayu dan Asep
+Kasep. Akhir-akhir ini, Ayu merasa kewalahan memahami materi dekomposisi matriks yang diajarkan
+dalam mata kuliah IF2123 Aljabar Linier dan Geometri karena ketimbang memperhatikan penjelasan
+dosen di depan, ia malah asyik doomscrolling di media sosial. Supaya bisa bertanggung jawab kepada
+kedua orang tuanya yang telah membiayai kuliahnya, Ayu pun bertekad untuk memperbaiki situasi
+dengan belajar ke perpustakaan. Sesampainya di sana, ia takjub akan banyaknya koleksi buku yang
+tersedia. Sejak saat itu, Ayu pun gemar mengunjungi perpustakaan untuk mengeksplorasi berbagai
+macam buku yang menarik minatnya.
+
+Di sisi lain, Asep adalah seorang mahasiswa yang bekerja paruh waktu sebagai pustakawan di perpustakaan kampus. Sejak Ayu mulai rajin berkunjung ke perpustakaan, Asep sering membantunya mencari
+buku-buku yang diinginkannya. Awalnya, Ayu mengira Asep adalah seorang performative male yang
+hanya ingin pamer di hadapannya. Apalagi, Asep sering sekali minum matcha. Namun, seiring berjalan-
+nya waktu, Ayu menyadari bahwa Asep adalah sosok yang cerdas dan tulus dalam membantu sesama.
+Asep juga sadar bahwa Ayu adalah pribadi yang tekun dan pantang menyerah. Akhirnya, mereka pun jatuh cinta.
+
+Asep menyadari bahwa Ayu sering kali kesulitan menemukan buku yang diinginkannya atau melan-
+jutkan bacaan dari buku yang pernah dipinjamnya sebelumnya. Hal ini dikarenakan sistem pencarian
+buku di perpustakaan yang masih konvensional dan kurang efisien. Melihat hal tersebut, Asep terinspirasi
+untuk mengembangkan sebuah sistem temu balik informasi berbasis singular value decomposition (SVD)
+dan vektor eigen yang dapat membantu Ayu dan pengunjung perpustakaan lainnya dalam menemukan
+buku dengan lebih mudah dan cepat.
+
+Untuk membuktikan bahwa mahasiswa Teknik Informatika memanglah solid, mari kita bantu Asep
+dalam merancang dan mengimplementasikan sistem temu balik informasi tersebut dengan memanfaatkan
+konsep-konsep aljabar linier yang telah kita pelajari di mata kuliah IF2123 Aljabar Linier dan Geometri.
+\subsection{Latar Belakang Masalah}
 Di era transformasi digital, kebutuhan akan aplikasi pencarian dan rekomendasi buku berbasis teknologi semakin krusial, khususnya untuk menunjang aktivitas akademik dan eksplorasi literasi mahasiswa. Tugas Besar 2 IF2123 Aljabar Linier dan Geometri mengusung pengembangan sebuah sistem perpustakaan cerdas yang diberi nama \textbf{Mjolnir}, memanfaatkan kekuatan metode-metode unggulan pada aljabar linier modern.
 
 \textbf{Mjolnir} hadir sebagai solusi terhadap keterbatasan sistem pencarian konvensional yang berbasis pencocokan kata kunci atau penelusuran manual dengan mengintegrasikan \textit{Computer Vision} dan \textit{Natural Language Processing} berbasis \textbf{Principal Component Analysis (PCA)} serta \textbf{Latent Semantic Analysis (LSA)}, keduanya direalisasikan melalui teknik dekomposisi matriks \textbf{Singular Value Decomposition (SVD)}.
@@ -108,13 +136,12 @@ Sistem ini memungkinkan pencarian buku menggunakan \textit{query} berupa citra s
 
 Diharapkan, \textbf{Mjolnir} dapat menjawab tantangan efisiensi dan akurasi dalam pencarian referensi akademik, sekaligus memberikan pengalaman interaktif serta cerdas dalam menjelajahi dunia literasi kampus secara daring dan progresif.
 
-\subsection{1.2 Spesifikasi Umum Program}
-\addcontentsline{toc}{subsection}{1.2 Spesifikasi Umum Program}
+\subsection{Spesifikasi Umum Program}
 
 Program yang dikembangkan pada Tugas Besar II IF2123 adalah aplikasi perpustakaan digital \textbf{Mjolnir} berbasis web yang mengintegrasikan teknik \textit{image retrieval} dan \textit{document recommendation} menggunakan Principal Component Analysis (PCA), Latent Semantic Analysis (LSA), serta Singular Value Decomposition (SVD). Berikut adalah seluruh fitur utama dan bonus yang wajib dan dapat diimplementasikan dalam sistem ini.
 
 \begin{enumerate}[label=\arabic*.]
-  \item Menampilkan daftar buku beserta paginasi dari dataset (\(\sim\) 542 buku, judul dan isi \texttt{.txt}, sampul \texttt{.jpg}).
+  \item Menampilkan daftar buku beserta paginasi dari dataset (\(\sim\) 523 buku, judul dan isi \texttt{.txt}, sampul \texttt{.jpg}).
   \item Pencarian buku menggunakan:
     \begin{itemize}
       \item \textbf{Query teks} (judul): substring matching, hasil ditampilkan berdasarkan relevansi dan paginasi.
@@ -123,18 +150,1561 @@ Program yang dikembangkan pada Tugas Besar II IF2123 adalah aplikasi perpustakaa
     \end{itemize}
   \item Halaman detail buku berisi konten buku lengkap serta rekomendasi lima buku lain paling relevan berdasarkan analisis semantik LSA.
   \item Pemrosesan dataset (preprocessing dan indexing PCA/LSA/SVD) dilakukan saat inisialisasi untuk efisiensi.
-  \item Error handling yang informatif di seluruh fitur, baik backend maupun frontend.
+  \item Error handling informatif di seluruh fitur, baik backend maupun frontend.
   \item Implementasi algoritma matriks lanjutan (eigenvalue, eigenvector, SVD, LSA) secara mandiri, tanpa pustaka eksternal khusus operasi tersebut.
-  \item Input dapat dilakukan melalui:
-    \begin{itemize}
-      \item \textbf{Form pencarian} pada aplikasi web: upload gambar .jpg atau kata kunci.
-      \item \textbf{File upload}: unggah file .txt (dokumen teks) atau .jpg (gambar sampul).
-    \end{itemize}
-  \item Penggunaan Docker.
-  \item Desain UI modern, responsif, dan ramah pengguna, mendukung \textit{Night Mode}.
-  \item Performa optimal, backend dibuat dengan menggunakan bahasa pemrograman Go.
-  \item Video pengenalan program berdurasi maksimal 15 menit berisi penjelasan fitur dan demo aplikasi.
-  \item Penulisan laporan menggunakan \LaTeX, dengan file source (\textit{main.tex}) dicantumkan di Repository Github.
+  \item Penggunaan Docker untuk melakukan \textit{deployment} dan \textit{containerization} backend frontend.
+  \item Desain UI modern, responsif, dan ramah pengguna.
+\end{enumerate}
+
+\section{Dasar Teori}
+\subsection{Eigenvalue, Eigenvector, dan Singular Value Decomposition (SVD)}
+
+\subsubsection{Eigenvalue dan Eigenvector}
+Diberikan matriks persegi $A \in \mathbb{R}^{n \times n}$, vektor tak-nol $\mathbf{v} \in \mathbb{R}^n$ disebut \textbf{eigenvector} (vektor eigen) dari $A$ jika memenuhi persamaan:
+\[
+A\mathbf{v} = \lambda \mathbf{v}
+\]
+dengan $\lambda$ adalah skalar yang disebut \textbf{eigenvalue} (nilai eigen) yang bersesuaian dengan $\mathbf{v}$.
+  
+Secara geometris, eigenvector adalah vektor yang arahnya tetap (invarian) setelah ditransformasi oleh matriks dan hanya panjangnya yang berubah dengan faktor skala $\lambda$. Perubahan skala berdasarkan eigenvalue dapat diinterpretasikan sebagai berikut.
+\begin{itemize}[leftmargin=1.5em]
+  \item Jika $\lambda > 1$, vektor diperpanjang.
+  \item Jika $0 < \lambda < 1$, vektor diperpendek.
+  \item Jika $\lambda < 0$, arah vektor berbalik.
+  \item Jika $\lambda = 0$, vektor dihancurkan menjadi nol (dimensi null space).
+\end{itemize}
+
+Berikut adalah cara umum untuk mencari eigenvalue dan eigenvector:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Cari eigenvalue $\lambda$ dengan menyelesaikan \textbf{persamaan karakteristik}:
+  \[
+  \det(A - \lambda I) = 0
+  \]
+  di mana $I$ adalah matriks identitas. Hasil dari persamaan ini adalah polinomial karakteristik yang akar-akarnya merupakan eigenvalue.
+  \item Untuk setiap $\lambda_i$, cari eigenvector $\mathbf{v}_i$ dengan menyelesaikan sistem persamaan homogen:
+  \[
+  (A - \lambda_i I)\mathbf{v}_i = \mathbf{0}
+  \]
+  Solusi non-trivial dari sistem ini adalah eigenvector yang bersesuaian dengan $\lambda_i$.
+  \item Normalisasi eigenvector agar memiliki panjang satu (opsional, untuk keperluan analisis).
+\end{enumerate}
+  
+Jika matriks $A$ memiliki $n$ eigenvector yang bebas linear, maka $A$ dapat didekomposisi sebagai:
+\[
+A = Q\Lambda Q^{-1}
+\]
+dengan $Q$ adalah matriks yang kolom-kolomnya adalah eigenvector dari $A$, dan $\Lambda$ adalah matriks diagonal berisi eigenvalue. Proses ini disebut dengan \textbf{Eigendecomposition}. Untuk matriks simetris, $Q$ adalah matriks ortonormal sehingga $Q^{-1} = Q^\top$.
+
+\subsubsection{Singular Value Decomposition (SVD)}
+\textbf{Singular Value Decomposition} adalah generalisasi eigendecomposition yang dapat diterapkan pada \textit{semua} matriks (tidak harus persegi atau simetris). Untuk matriks $A \in \mathbb{R}^{m \times n}$, SVD mendefinisikan:
+\[
+A = U\Sigma V^\top
+\]
+dengan:
+\begin{itemize}[leftmargin=1.5em]
+  \item $U \in \mathbb{R}^{m \times m}$: matriks ortonormal yang kolom-kolomnya adalah \textit{left singular vectors} (eigenvector dari $AA^\top$).
+  \item $\Sigma \in \mathbb{R}^{m \times n}$: matriks diagonal berisi \textit{singular values} $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$ (akar dari eigenvalue $AA^\top$ atau $A^\top A$).
+  \item $V \in \mathbb{R}^{n \times n}$: matriks ortonormal yang kolom-kolomnya adalah \textit{right singular vectors} (eigenvector dari $A^\top A$).
+\end{itemize}
+
+Dengan pemahaman sebelumnya mengenai \textit{eigendecomposition}, variabel-variabel dalam SVD dapat diinterpretasikan sebagai:
+\begin{itemize}[leftmargin=1.5em]
+  \item Kolom $U$ adalah eigenvector dari matriks simetris $AA^\top$.
+  \item Kolom $V$ adalah eigenvector dari matriks simetris $A^\top A$.
+  \item Nilai singular $\sigma_i$ adalah akar kuadrat dari eigenvalue $AA^\top$ atau $A^\top A$: $\sigma_i = \sqrt{\lambda_i}$.
+  \item Untuk matriks simetris positif semi-definit, SVD identik dengan eigendecomposition.
+\end{itemize}
+
+\subsubsection{Mengapa SVD Lebih Baik daripada Eigendecomposition?}
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{Aplikabilitas universal:} SVD dapat diterapkan pada matriks non-persegi (seperti data gambar atau dokumen), sedangkan eigendecomposition hanya untuk matriks persegi.
+  \item \textbf{Stabilitas numerik:} SVD lebih robust terhadap noise dan error floating-point karena bekerja dengan matriks simetris positif semi-definit ($A^\top A$ atau $AA^\top$).
+  \item \textbf{Efisiensi komputasi:} Untuk PCA, SVD langsung pada matriks data $X$ lebih efisien daripada menghitung matriks kovarians $XX^\top$ terlebih dahulu, terutama untuk data berdimensi tinggi.
+\end{enumerate}
+
+\subsubsection{Mengapa Eigenvector/Eigenvalue Merepresentasikan Fitur Utama Data?}
+Pada matriks kovarians $C = \frac{1}{N}XX^\top$ dari dataset $X$, eigenvector menunjukkan arah di mana data memiliki variansi terbesar, yaitu arah yang paling baik dalam menjelaskan variasi data. Eigenvalue mengukur besarnya variansi pada arah tersebut.
+
+Dengan memilih $k$ eigenvector dengan eigenvalue terbesar (\textit{principal components}), kita dapat:
+\begin{itemize}[leftmargin=1.5em]
+  \item Menangkap sebagian besar informasi penting dari data (umumnya 80-95\% variansi total).
+  \item Mereduksi dimensi dari $d$ ke $k$ ($k \ll d$) tanpa kehilangan banyak informasi.
+  \item Membuang noise dan redundansi pada dimensi dengan variansi kecil (eigenvalue kecil).
+  \item Mempercepat komputasi pada algoritma machine learning yang bekerja pada ruang fitur berdimensi rendah.
+\end{itemize}
+
+Dalam konteks \textbf{Mjolnir}, eigenface dari gambar buku merupakan kombinasi linear dari basis eigen yang menangkap fitur visual utama (pola, tekstur, bentuk) dari koleksi sampul. Demikian pula, pada LSA, eigenvector dari matriks TF-IDF menangkap topik laten (tema semantik) yang mendasari koleksi dokumen.
+
+\subsubsection{Kapan PCA-SVD Kurang Optimal untuk Query Gambar?}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Query sangat berbeda dari training set}\newline 
+  Jika gambar query memiliki karakteristik visual yang sangat jarang atau tidak ada dalam dataset (misal: warna ekstrem, sudut pandang unik, objek baru), proyeksinya ke subspace principal component menjadi buruk karena basis tidak merepresentasikan fitur tersebut.
+  \item \textbf{Distribusi non-linear}\newline
+  PCA hanya menangkap hubungan linear antar fitur, jika struktur data sangat non-linear, metode kernel PCA atau deep learning lebih baik.
+  \item \textbf{Noise tinggi pada query}\newline
+  Gambar query dengan noise besar dapat menghasilkan proyeksi yang misleading karena noise ikut diperhitungkan.
+  \item \textbf{Dataset terlalu kecil}\newline 
+  Jika $N < d$ (jumlah sampel lebih kecil dari dimensi), PCA bisa overfitting dan komponen utama tidak merepresentasikan struktur data sebenarnya.
+  \item \textbf{Variasi skala dan rotasi}\newline
+  PCA tidak invarian terhadap transformasi geometris seperti rotasi dan scaling, sehingga gambar yang sama dengan orientasi berbeda bisa terdeteksi sebagai tidak mirip.
+\end{enumerate}
+
+\subsection{Sistem Temu Balik Gambar Berbasis PCA}
+
+Sistem temu balik gambar (\textit{image retrieval}) pada \textbf{Mjolnir} dirancang untuk menemukan koleksi buku dengan sampul visual paling mirip terhadap gambar query yang di-upload oleh pengguna, menggunakan pendekatan \textbf{Principal Component Analysis (PCA)} terintegrasi dengan teknik \textbf{Singular Value Decomposition (SVD)}.  
+Pendekatan ini diadopsi karena dapat mereduksi dimensi data tinggi (citra buku) menjadi representasi kompak berbasis fitur utama (principal component), sehingga proses pencarian jadi efisien dan robust terhadap noise.
+
+Tahapan utama sistem PCA antara lain:
+\begin{enumerate}[leftmargin=1.8em]
+  
+  \item \textbf{Preprocessing dan Konversi Gambar} \newline
+  Setiap gambar sampul (\texttt{.jpg}) diubah ke format grayscale untuk menghilangkan redundansi warna yang kurang relevan, menggunakan persamaan $I = 0.2126R + 0.7152G + 0.0722B$.
+  
+  \item \textbf{Transformasi ke Vektor Fitur}  \newline
+  Gambar berukuran $m \times n$ diratakan (\textit{flatten}) menjadi vektor kolom berdimensi $mn$ dengan urutan baris–kolom.
+  
+  \item \textbf{Normalisasi Dataset}  \newline
+  Dari seluruh gambar, vektor rata-rata $\mu = \frac{1}{N} \sum_{i=1}^N x_i$ dihitung dan setiap gambar $x_i$ dinormalisasi: $x'_i = x_i - \mu$ untuk mengurangi bias global.
+  
+  \item \textbf{Penggunaan SVD untuk mencari basis utama}  \newline
+  Kumpulan vektor gambar dikumpulkan menjadi matriks $X = [x'_1, x'_2, ..., x'_N]$ sebagai sampel data.  
+  PCA dilakukan untuk menemukan basis \textit{eigen-sampul}, yaitu vektor orthonormal utama dari SVD ($X = U \Sigma V^\top$), dengan $k$ terbesar sebagai basis optimal ruang fitur.  
+  Basis ini mirip konsep \textit{eigenface} pada pengenalan wajah, menghasilkan representasi utama dari sampul buku.
+  
+  \item \textbf{Proyeksi ke Subruang Principal Component} \newline  
+  Tiap gambar $x_i$ diproyeksikan menjadi vektor koefisien $c_i = U_k^\top x'_i$ yang berdimensi $k \ll mn$.  
+  Query yang di-upload diproses sama, lalu diproyeksikan ke basis $U_k$ agar dapat dibandingkan dengan seluruh dataset secara matematis.
+  
+  \item \textbf{Pengukuran Kemiripan Visual}  \newline
+  Kemiripan antara query dan tiap gambar dalam database diukur menggunakan \textit{cosine similarity} antar vektor koefisien:  
+  \[
+  \mathrm{sim}(c_q, c_i) = \frac{c_q \cdot c_i}{\lVert c_q \rVert_2 \, \lVert c_i \rVert_2}
+  \]
+  Gambar dengan similaritas tertinggi merupakan buku dengan sampul paling mirip.
+  Peringkat hasil dapat diurutkan berdasarkan skor secara descending untuk ditampilkan ke user.
+  
+  \item \textbf{Parameter dan Pengaruh Dimensi Subspace $k$}\newline  
+  Nilai $k$ (jumlah principal component) dipilih berdasarkan estimasi variansi yang ingin dipertahankan; umumnya antara $50$ hingga $100$ memberikan trade-off antara akurasi dan kecepatan.
+  Nilai $k$ terlalu kecil membuat fitur jadi kurang representatif, nilai $k$ terlalu besar membuat pencarian lambat dan rentan noise.
+  
+  \item \textbf{Implementasi Mandiri dan Optimasi} \newline
+  Seluruh proses SVD, normalisasi, dan pencarian fitur wajib diimplementasikan sendiri tanpa pustaka pihak ketiga yang mengotomatisasi PCA/SVD.  
+  Optimasi dapat dilakukan dengan batch processing dan cache hasil proyeksi agar runtime tetap efisien.
+\end{enumerate}
+
+Pendekatan utama ini menjamin bahwa sistem pencarian visual dapat bekerja cepat, akurat, dan scalable untuk dataset berukuran ratusan gambar dalam ruang fitur berdimensi tinggi.
+
+\subsection{Pembobotan Term Frequency-Inverse Document Frequency (TF-IDF)}
+
+\textbf{TF-IDF (Term Frequency-Inverse Document Frequency)} adalah teknik penting dalam analisis teks untuk membobot setiap kata pada dokumen, mengukur seberapa penting kata tersebut relatif terhadap seluruh koleksi dokumen. Metode ini digunakan sebagai dasar untuk merepresentasikan dokumen ke dalam vektor numerik yang siap masuk ke algoritma LSA maupun penghitungan kemiripan dokumen.
+
+\subsubsection{Langkah-langkah Pembobotan TF-IDF}
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+    \item \textbf{Tokenisasi dan Preprocessing}  \newline
+    Teks setiap dokumen dipecah menjadi token (kata), dilakukan normalisasi (lowercase), penghapusan tanda baca, stopword removal, dan (opsional) stemming agar setiap kata yang termuat lebih bermakna secara semantik.
+    \item \textbf{Penentuan Term Frequency (TF)}\newline  
+    TF adalah angka yang menyatakan berapa kali suatu kata $t$ muncul dalam dokumen $d$, biasanya dinormalisasi dengan membagi banyaknya kata pada dokumen tersebut:
+    \[
+    \text{TF}(t, d) = \frac{\text{jumlah term } t \text{ pada } d}{\text{total kata pada } d}
+    \]
+    Setiap kata yang lebih sering muncul dalam dokumen akan memiliki TF lebih besar. Dalam menentukan similaritas dua buah dokumen, penggunaan TF dapat diinterpretasikan sebagai pencarian topik-topik yang relevan dalam kedua teks.
+    \item \textbf{Penentuan Inverse Document Frequency (IDF)}\newline  
+    IDF mengukur seberapa spesifik kata $t$ pada seluruh korpus dokumen. Kata yang muncul di banyak dokumen akan memiliki IDF rendah. IDF dapat dihitung dengan persamaan:
+    \[
+    \text{IDF}(t, D) = \log\left( \frac{N}{1 + n_t} \right)
+    \]
+    dengan $N$ adalah jumlah total dokumen dan $n_t$ adalah jumlah dokumen yang mengandung term $t$. Penambahan 1 pada penyebut mencegah pembagian nol.
+    \item \textbf{Kalkulasi skor TF-IDF}  \newline
+    Skor final untuk term $t$ pada dokumen $d$ adalah:
+    \[
+    \text{TF-IDF}(t, d, D) = \text{TF}(t, d) \times \text{IDF}(t, D)
+    \]
+    Dengan menggabungkan TF dan IDF, kita dapat menentukan seberapa penting sebuah kata dalam konteks dokumen terkait.
+    \item \textbf{Pembentukan Matriks Term-Document}\newline  
+    Seluruh koleksi dokumen direpresentasikan sebagai matriks $A \in \mathbb{R}^{k \times n}$, dengan $k$ adalah jumlah kata unik (fitur), dan $n$ jumlah dokumen. Setiap elemen $A_{i,j}$ adalah bobot TF-IDF dari term $i$ pada dokumen $j$.
+\end{enumerate}
+\subsubsection{Kegunaan dan keunggulan TF-IDF}
+
+Secara umum, TF-IDF memiliki beberapa keunggulan utama dalam konteks analisis teks dan sistem rekomendasi: 
+\begin{itemize}
+    \item Membantu mengeliminasi kata-kata umum yang tidak informatif, menonjolkan kata unik tiap dokumen.
+    \item Menjadi representasi numerik vektor yang efisien dan sparsity-friendly, sehingga cocok untuk algoritma LSA dan machine learning lain berbasis vektor.
+    \item TF-IDF dapat digunakan juga untuk pencarian dokumen berbasis query ataupun mengukur kemiripan antar dokumen dengan \textit{cosine similarity}.
+\end{itemize}
+
+TF-IDF adalah fondasi yang membuat model LSA dapat menangkap makna topik laten buku secara lebih baik, sehingga hasil pencarian dan rekomendasi berbasis semantik menjadi jauh lebih relevan.
+
+
+
+\subsection{Sistem Rekomendasi dan Temu Balik Teks Berbasis LSA}
+
+Sistem rekomendasi dan temu balik teks pada \textbf{Mjolnir} memanfaatkan teknik \textbf{Latent Semantic Analysis (LSA)} untuk mengukur kemiripan semantik antar dokumen (buku) serta memperkaya pencarian berbasis query teks. Algoritma ini mampu menangkap hubungan laten antar kata meskipun tidak secara eksplisit sama, menjadikannya unggul untuk rekomendasi buku berdasarkan isi dan tema utama.
+
+Tahapan utama sistem LSA antara lain:
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Preprocessing Teks Buku}  \newline
+  Setiap dokumen (buku) melalui tahap tokenisasi (pemecahan kalimat menjadi kata), normalisasi huruf, penghilangan kata-kata umum (\textit{stopword}) yang tidak membawa makna semantik, serta proses stemming (reduksi kata ke bentuk dasar).  
+  Preprocessing ini bertujuan mengurangi noise dan mengoptimalkan kualitas fitur yang diolah sistem.
+  \item \textbf{Pembangunan Matriks Term–Document}  \newline
+  Seluruh korpus buku direpresentasikan sebagai matriks $A \in \mathbb{R}^{t \times d}$ (dengan $t$ kata unik, $d$ dokumen), berisi frekuensi kemunculan setiap kata (\textit{term}) dalam masing-masing dokumen.
+  \item \textbf{Pembobotan TF-IDF}  \newline
+  Setiap elemen pada matriks diganti nilai $A_{ij}$ = TF-IDF$_{ij}$, menghasilkan bobot tinggi untuk kata penting dan bobot rendah untuk kata umum.  
+  TF-IDF adalah produk antara frekuensi kata dalam dokumen (TF) dengan invers logaritmik frekuensi dokumen mengandung kata (IDF).
+  \item \textbf{Reduksi Dimensi Menggunakan SVD}  
+  Matriks TF-IDF di-faktorkan dengan SVD: $A \approx U_k \Sigma_k V_k^\top$, dengan $k$ topik utama (truncated SVD). $U_k$ memuat vektor kata laten, $V_k$ vektor dokumen laten, $\Sigma_k$ nilai singular utama.  
+  Melalui proses ini, setiap dokumen dikodekan sebagai embedding berdimensi $k$ yang merepresentasikan posisi semantis dokumen dalam ruang laten.
+  \item \textbf{Pengukuran Kemiripan Semantik (Cosine Similarity)} \newline 
+  Untuk pencarian dan rekomendasi, dokumen/buku yang telah diproyeksikan ke space laten dibandingkan dengan query pengguna (teks ataupun embedding dari dokumen lain) menggunakan rumus cosine similarity:
+  \[
+  \operatorname{sim}(a, b) = \frac{a \cdot b}{\|a\|_2 \|b\|_2}
+  \]
+  Buku dengan nilai similaritas tertinggi terhadap query ditampilkan sebagai hasil pencarian atau rekomendasi.
+  \item \textbf{Parameter $k$ dan Interpretasi Topik}\newline
+  Nilai $k$ ditentukan berdasarkan jumlah konsep utama yang ingin dipertahankan; umumnya dipilih agar variansi tersisa tetap tinggi (\(\ge 80\% \) total variansi).  
+  Topik laten pada space embedding dapat divisualisasikan sebagai kombinasi pola-pola kata pada korpus.
+\end{enumerate}
+
+LSA dan SVD menjadikan sistem pencarian ataupun rekomendasi \textit{robust} terhadap variasi kata dan frasa, mampu menghubungkan buku-buku dengan makna yang sama meski berbeda wording yang dapat meningkatkan relevansi dan kepuasan pengguna dalam mencari literatur sesuai kebutuhan.
+
+\subsection{Arsitektur Web dan \textit{Tech Stack}}
+
+Aplikasi web modern seperti \textbf{Mjolnir} dibangun dengan arsitektur \textbf{client-server} yang memisahkan tanggung jawab antara tampilan user interface (frontend) dan logika bisnis/pemrosesan data (backend). Pemisahan ini memungkinkan pengembangan modular, skalabilitas tinggi, dan maintainability yang lebih baik.
+
+\subsubsection{Arsitektur Client-Server}
+Dalam arsitektur client-server, terdapat dua komponen utama:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Client (Frontend)}\newline Aplikasi yang berjalan di browser pengguna dan berfungsi untuk menampilkan antarmuka, menangani interaksi user, serta mengirimkan request ke server dan menerima response melalui protokol HTTP/HTTPS.
+  \item \textbf{Server (Backend)}\newline Aplikasi yang berjalan di sisi server dan berfungsi untuk menerima request dari client, melakukan pemrosesan data (termasuk algoritma PCA, LSA, SVD), mengakses dataset, lalu mengembalikan response dalam format JSON.
+\end{itemize}
+
+\subsubsection{Tech Stack Mjolnir}
+Untuk membuat frontend \textbf{Mjolnir} responsif dan modern, teknologi yang dipilih adalah:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{React:} Library JavaScript populer untuk membangun user interface berbasis komponen.
+  \item \textbf{Vite:} Build tool modern untuk \textit{web development }yang sangat cepat untuk development dan production bundling.
+  \item \textbf{TypeScript:} Superset JavaScript dengan static typing untuk mencegah type error pada compile-time.
+  \item \textbf{Bun:} Runtime untuk JavaScript yang kompatibel dengan TypeScript serta memiliki performa tinggi.
+  \item \textbf{TailwindCSS:} Framework CSS dengan pendekatan \textit{utility-first} untuk styling yang mudah.
+\end{itemize}
+
+Agar backend server \textbf{Mjolnir} dapat melakukan komputasi berat secara konkuren serta mengelola HTTP request dengan efisien, teknologi yang dipilih adalah:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Go (Golang):} Bahasa pemrograman compiled yang memiliki performa sangat tinggi, concurrency built-in, dan standard library yang lengkap untuk pengembangan web. 
+  Library gonum sudah dilengkapi dengan implementasi operasi matriks dasar yang sangat optimal untuk komputasi skala besar.
+  \item \textbf{REST API:} Arsitektur API yang menggunakan HTTP methods (GET, POST) untuk komunikasi antara frontend dan backend.
+  \item \textbf{JSON:} Format pertukaran data standar antara frontend dan backend karena ringan dan mudah di-parse.
+\end{itemize}
+
+\section{Implementasi}
+\subsection{Arsitektur Aplikasi Mjolnir}
+
+Sistem \textbf{Mjolnir} mengimplementasikan arsitektur \textbf{client-server} 
+yang memisahkan presentation layer (frontend) dengan application layer (backend). 
+Pemisahan ini memberikan \textit{separation of concerns} yang rasional, modularitas tinggi, dan mendukung
+pengembangan paralel antar layer.
+
+\subsubsection{Frontend}
+
+Frontend dibangun dengan \textbf{React + TypeScript}, menggunakan \textbf{Vite} sebagai build tool dan 
+\textbf{Bun} sebagai runtime. Komponen utama meliputi React Router untuk navigasi SPA, Context API untuk 
+state management global, dan Axios untuk HTTP client.
+Styling menggunakan Tailwind CSS untuk memudahkan styling secara responsif.
+
+Frontend bertanggung jawab menampilkan catalog buku, menerima input pencarian (teks/gambar), 
+melakukan validasi client-side, mengirim request ke backend API, dan me-render hasil pencarian atau 
+rekomendasi dengan visualisasi interaktif.
+
+\subsection{Backend (Go)}
+Backend sistem Mjolnir dibangun menggunakan bahasa pemrograman Go dengan arsitektur modular. Struktur direktori backend terdiri dari beberapa package utama yang masing-masing memiliki tanggung jawab spesifik.
+
+\subsubsection{Entry Point (\texttt{main.go})}
+File \texttt{main.go} berfungsi sebagai entry point aplikasi yang menginisialisasi HTTP server dan mendefinisikan API endpoints.
+
+\begin{itemize}
+    \item \textbf{Global Variables:} Menyimpan model PCA dan LSA yang sudah dilatih, serta mapping data buku
+    \begin{verbatim}
+    var lsaModel *algeo.LSAModel
+    var pcaModel *algeo.PCAModel
+    var booksMap map[string]Book
+    \end{verbatim}
+    
+    \item \textbf{Model Loading:} Sistem caching untuk memuat model dari file \texttt{.gob} jika tersedia, atau melatih ulang jika tidak ada cache
+    \begin{verbatim}
+    func loadModels(mapper preprocess.Mapper) error {
+        if ok, err := caching.Exists(cacheLocation); err == nil && ok {
+            pca, lsa, err := caching.Load(cacheLocation)
+            // ... load from cache
+        }
+        // ... rebuild if cache not found
+    }
+    \end{verbatim}
+    
+    \item \textbf{Image Resize:} Fungsi untuk menyesuaikan ukuran gambar query ke dimensi cover dataset (200x300 pixel)
+    \begin{verbatim}
+    func resizeGray(src *image.Gray, w, h int) *image.Gray
+    \end{verbatim}
+\end{itemize}
+
+\textbf{API Endpoints:}
+\begin{itemize}
+    \item \texttt{GET /books} - Mengambil daftar buku dengan pagination (\texttt{limit}, \texttt{offset}) dan pencarian berdasarkan judul (\texttt{query})
+    \item \texttt{GET /books/:id} - Mengambil detail buku beserta 5 rekomendasi serupa menggunakan LSA
+    \item \texttt{POST /image} - Upload gambar cover untuk mencari buku serupa menggunakan PCA
+    \item \texttt{POST /text} - Pencarian teks menggunakan LSA untuk menemukan dokumen serupa
+    \item \texttt{GET /data/*} - Static file server untuk mengakses cover dan file teks
+\end{itemize}
+
+\subsubsection{Package \texttt{math/} (Algoritma Linear Algebra)}
+Package ini berisi implementasi algoritma aljabar linear yang menjadi inti sistem.
+
+\paragraph{Vector Operations (\texttt{vector.go})}
+Implementasi operasi vektor dasar untuk komputasi similaritas.
+
+\begin{verbatim}
+type Vector []float64
+
+func Dot(a, b Vector) float64      // Dot product
+func Add(a, b Vector) Vector       // Penjumlahan vektor
+func Sub(a, b Vector) Vector       // Pengurangan vektor
+func Scale(a Vector, c float64)    // Perkalian skalar
+func Norm(a Vector) float64        // Euclidean norm
+func CosineSimilarity(a, b Vector) float64
+\end{verbatim}
+
+\paragraph{Matrix Operations (\texttt{matrix.go})}
+Wrapper untuk library \texttt{gonum/mat} dengan operasi matriks esensial.
+
+\begin{verbatim}
+type Matrix struct {
+    M *mat.Dense
+}
+
+func NewMatrix(rows, cols int) Matrix
+func FromData(rows, cols int, data []float64) Matrix
+func (m Matrix) Multiply(other Matrix) Matrix
+func (m Matrix) Transpose() Matrix
+func VectorsToMatrix(vectors [][]float64) Matrix
+\end{verbatim}
+
+\paragraph{SVD - Singular Value Decomposition (\texttt{svd.go})}
+Implementasi SVD menggunakan eigendecomposition dari $X^T X$ dengan power iteration.
+
+\begin{verbatim}
+type SVDResult struct {
+    U  *mat.Dense   // Left singular vectors (d x k)
+    Z  []float64    // Singular values
+    Vt *mat.Dense   // Right singular vectors transposed (k x N)
+    k  int          // Truncation rank
+}
+
+func ComputeSVD(X Matrix, eps float64, maxIter int, k int) (*SVDResult, error)
+\end{verbatim}
+
+\textbf{Algoritma SVD:}
+\begin{enumerate}
+    \item Hitung $X^T X$ (matriks $N \times N$)
+    \item Lakukan eigendecomposition menggunakan Power Iteration untuk mendapatkan $k$ eigenvector terbesar
+    \item Hitung singular values: $\sigma_i = \sqrt{\lambda_i}$
+    \item Hitung left singular vectors: $U_i = \frac{1}{\sigma_i} X V_i$
+    \item Ortogonalisasi $U$ menggunakan Modified Gram-Schmidt jika diperlukan
+\end{enumerate}
+
+\paragraph{PCA - Principal Component Analysis (\texttt{pca.go})}
+Model PCA untuk ekstraksi fitur gambar cover buku.
+
+\begin{verbatim}
+type PCAModel struct {
+    Mean      []float64   // Mean vector (d)
+    Uk        *mat.Dense  // Top-k left singular vectors (d x k)
+    Zk        []float64   // Top-k singular values
+    K         int         // Reduced dimension
+    D         int         // Original dimension (60,000 for 200x300)
+    ImageVecs [][]float64 // Coefficient vectors (N x k)
+    ImageIDs  []string    // Image IDs
+}
+
+func (p *PCAModel) Fit(X Matrix, k int, eps float64, maxIter int) error
+func (p *PCAModel) Transform(x []float64) ([]float64, error)
+func (p *PCAModel) ComputeImageSimilarity(queryImage []float64, topK int) ([]string, []float64, error)
+\end{verbatim}
+
+\textbf{Proses PCA Fit:}
+\begin{enumerate}
+    \item \textbf{Centralization:} Kurangi mean dari setiap fitur (baris)
+    \begin{verbatim}
+    mean[i] = sum(X[i,:]) / N
+    Xc[i,j] = X[i,j] - mean[i]
+    \end{verbatim}
+    \item \textbf{SVD:} Dekomposisi matriks tersentral $X_c = U \Sigma V^T$
+    \item \textbf{Coefficient Computation:} Hitung koefisien untuk semua gambar training
+    \begin{verbatim}
+    C = Uk.T x Xc  // (k x N)
+    \end{verbatim}
+\end{enumerate}
+
+\paragraph{LSA - Latent Semantic Analysis (\texttt{lsa.go})}
+Model LSA untuk analisis semantik teks dan pencarian dokumen.
+
+\begin{verbatim}
+type LSAModel struct {
+    SVD        *SVDResult
+    DocRep     *mat.Dense  // Document representation (N x k)
+    DocNorm    *mat.Dense  // Normalized document vectors
+    DocIDs     []string
+    K          int
+    Vocab      map[string]int
+    VocabList  []string
+    IdfWeights []float64
+}
+
+func (lsa *LSAModel) Fit(tfIdf *mat.Dense, k int, docIDs []string, ...) error
+func (lsa *LSAModel) FindSimilarDocuments(docID string, topK int) ([]string, []float64, bool)
+func (lsa *LSAModel) SearchByText(tokens []string, topK int) ([]string, []float64, error)
+\end{verbatim}
+
+\textbf{Proses LSA:}
+\begin{enumerate}
+    \item Bangun matriks TF-IDF dari semua dokumen
+    \item Lakukan truncated SVD pada matriks TF-IDF
+    \item Hitung representasi dokumen: $D = V_k \Sigma_k$
+    \item Normalisasi setiap vektor dokumen untuk cosine similarity
+\end{enumerate}
+
+\textbf{Text Search Process:}
+\begin{verbatim}
+func (lsa *LSAModel) SearchByText(tokens []string, topK int) {
+    // 1. Build query TF-IDF vector
+    for _, token := range tokens {
+        if idx, exists := lsa.Vocab[token]; exists {
+            queryTF[idx]++
+        }
+    }
+    // 2. Apply IDF weighting
+    queryTFIDF[idx] = (queryTF[idx] / totalTokens) * lsa.IdfWeights[idx]
+    
+    // 3. Project to LSA space: q_lsa = U_k.T x query_tfidf
+    qLSA.MulVec(lsa.SVD.U.T(), queryVec)
+    
+    // 4. Normalize and compute cosine similarity with all documents
+}
+\end{verbatim}
+
+\paragraph{TF-IDF (\texttt{tf\_idf.go})}
+Implementasi Term Frequency-Inverse Document Frequency.
+
+\begin{verbatim}
+func TermFrequency(termDocument *mat.Dense, tokenCounts []int) mat.Dense
+func InverseDocumentFrequency(termDocument *mat.Dense, docFreq []int) []float64
+func Build_TF_IDF(termDocument *mat.Dense, tokenCounts []int, docFreq []int) ([]float64, mat.Dense)
+\end{verbatim}
+
+Formula yang digunakan:
+\begin{itemize}
+    \item $TF(t,d) = \frac{count(t,d)}{|d|}$ (normalized by document length)
+    \item $IDF(t) = \log_{10}\left(\frac{N}{1 + df(t)}\right)$
+    \item $TF\text{-}IDF(t,d) = TF(t,d) \times IDF(t)$
+\end{itemize}
+
+\subsubsection{Package \texttt{preprocess/}}
+Package untuk preprocessing data gambar dan teks.
+
+\paragraph{Image Processing (\texttt{image.go})}
+\begin{verbatim}
+func LoadIMG(path string) (image.Image, error)
+func ToGray(img image.Image) *image.Gray    // RGB to Grayscale (Luminosity)
+func FlattenGray(img *image.Gray) []float64 // 2D image to 1D vector
+func ProcessCoverImage(basePath, relPath string) ([]float64, error)
+\end{verbatim}
+
+\textbf{Grayscale Conversion:} Menggunakan formula luminosity standar
+\begin{verbatim}
+lum := 0.2126*R + 0.7152*G + 0.0722*B
+\end{verbatim}
+
+\paragraph{Text Processing (\texttt{text.go})}
+\begin{verbatim}
+func LoadText(path string) (string, error)
+func NormalTokenizer(text string) []string  // Lowercase + remove symbols
+func RemoveStopWords(tokens []string) []string
+func Stemmer(tokens []string) []string      // Porter Stemmer (Snowball)
+\end{verbatim}
+
+\paragraph{Document Processing (\texttt{preprocess.go})}
+Parallel processing untuk memproses seluruh dataset.
+
+\begin{verbatim}
+func ProcessAllTexts(mapper Mapper, basePath string, ids []string) ([][]string, []int)
+func BuildVocabs(allTokens [][]string) (map[string]int, []string)
+func BuildTermDocumentMatrix(allTokens [][]string, vocab map[string]int) (*mat.Dense, []int)
+\end{verbatim}
+
+\textbf{Parallel Processing:} Menggunakan banyak untuk memproses dokumen secara paralel.
+
+\paragraph{Mapper (\texttt{mapper.go})}
+Struktur data untuk mapping ID buku ke metadata.
+
+\begin{verbatim}
+type BookEntry struct {
+    Title string `json:"title"`
+    Cover string `json:"cover"`
+    Txt   string `json:"txt"`
+}
+
+type Mapper map[string]BookEntry
+
+func LoadMapper(path string) (Mapper, error)
+\end{verbatim}
+
+\subsubsection{Package \texttt{train/}}
+Orchestrator untuk melatih kedua model (PCA dan LSA).
+
+\begin{verbatim}
+type Options struct {
+    LocationData  string
+    PCAComponents int  // default: 50
+    LSAComponents int  // default: 50
+}
+
+type Result struct {
+    PCA         *algeo.PCAModel
+    LSA         *algeo.LSAModel
+    DocIDs      []string
+    PCADuration time.Duration
+    LSADuration time.Duration
+}
+
+func Build(mapper preprocess.Mapper, opts Options) (*Result, error)
+\end{verbatim}
+
+\textbf{Training Pipeline:}
+\begin{enumerate}
+    \item Load semua cover image dan convert ke grayscale vectors
+    \item Train PCA model dengan $k=50$ komponen
+    \item Tokenize dan preprocess semua dokumen teks (parallel)
+    \item Build vocabulary dan term-document matrix
+    \item Compute TF-IDF matrix
+    \item Train LSA model dengan $k=50$ komponen
+\end{enumerate}
+
+\subsubsection{Package \texttt{caching/}}
+Sistem caching untuk menyimpan dan memuat model yang sudah dilatih.
+
+\begin{verbatim}
+func Save(dir string, pca *algeo.PCAModel, lsa *algeo.LSAModel) error
+func Load(dir string) (*algeo.PCAModel, *algeo.LSAModel, error)
+func Exists(dir string) (bool, error)
+\end{verbatim}
+
+Format penyimpanan menggunakan library \texttt{encoding/gob} untuk serialisasi binary yang efisien.
+
+\subsubsection{Metrik Performa}
+Berdasarkan hasil training dengan dataset 523 buku:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|r|}
+\hline
+\textbf{Proses} & \textbf{Waktu} \\
+\hline
+Process Documents (parallel) & 7.67s \\
+Build Vocabulary & 1.24s \\
+Build Term-Document Matrix (parallel) & 477.09ms \\
+Compute Term Frequency & 5.34s \\
+Compute IDF Vector & 4.57ms \\
+Build TF-IDF Matrix & 797.36ms \\
+\hline
+\textit{SVD Breakdown:} & \\
+\quad $X^T X$ Computation & 4.31s \\
+\quad Power Iteration (50 eigenvalues) & 1.29s \\
+\quad Eigendecomposition & 1.29s \\
+\quad $U = X \times V[:50]$ Multiplication & 185.79ms \\
+\quad Gram-Schmidt Check & 66.07ms \\
+\quad \textbf{Total SVD} & \textbf{6.06s} \\
+\hline
+Normalize Document Representations & 2.00ms \\
+\hline
+\textbf{PCA Training} & \textbf{1.43s} \\
+\textbf{LSA Training} & \textbf{21.60s} \\
+\hline
+\textbf{Total Training Time} & \textbf{23.03s} \\
+\hline
+\end{tabular}
+\caption{Performance metrics untuk training model (523 dokumen)}
+\end{table}
+
+\textbf{Dimensi Data:}
+\begin{itemize}
+    \item Jumlah dokumen: 523 buku
+    \item Parallel workers
+    \item Image Vector: $60,000$ dimensions ($200 \times 300$ pixels)
+    \item PCA Components: $k = 50$
+    \item LSA Components: $k = 50$
+\end{itemize}
+
+Untuk kecepatan dalam memproses ini tergantung dengan kecepatan (Spesifikasi) dari device masing-masing.
+
+\subsubsection{Data Layer }
+
+Dataset disimpan menggunakan \textbf{file-based storage} dengan struktur:
+\begin{verbatim}
+  data/
+      mapper.json          
+      covers/             
+      txt/          
+\end{verbatim}
+
+File \texttt{mapper.json} berisi metadata buku dalam format JSON array, memetakan ID dengan path
+ file cover dan content. Pendekatan ini dipilih karena simplicity, portability, dan performa yang 
+ cukup untuk read-heavy workload dengan dataset statis, terutama setelah dibuat mapping sederhana
+  di memory saat inisialisasi.
+
+Untuk meningkatkan keamanan dan performa, backend mengimplementasikan:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Caching}: hasil proyeksi PCA/LSA disimpan di memory untuk menghindari komputasi ulang.
+  \item \textbf{Concurrency}: penggunaan Goroutines untuk menangani multiple request secara paralel.
+  \item \textbf{Input validation}: validasi ketat pada input user (tipe file, ukuran, konten) untuk mencegah 
+  serangan injeksi atau DoS.
+  \item \textbf{CORS}: konfigurasi CORS untuk membatasi akses hanya dari domain frontend.
+  \item \textbf{Error handling}: graceful error response dengan format JSON standar, appropriate HTTP status codes, user-friendly messages, dan detailed logging untuk debugging.
+\end{itemize}
+
+
+
+\subsection{Implementasi Algoritma Backend}
+
+Backend Mjolnir mengimplementasikan tiga algoritma utama: Singular Value Decomposition (SVD), Principal Component Analysis (PCA) untuk \textit{image retrieval}, dan Latent Semantic Analysis (LSA) untuk rekomendasi teks. Seluruh algoritma diimplementasikan secara mandiri tanpa menggunakan \textit{library} eksternal untuk operasi matriks lanjutan, sesuai dengan persyaratan tugas besar. Bagian ini akan menjelaskan secara komprehensif implementasi masing-masing algoritma beserta landasan matematis yang mendasarinya.
+
+\subsubsection{Implementasi SVD Menggunakan Power Iteration}
+
+Singular Value Decomposition (SVD) merupakan metode dekomposisi inti yang menjadi fondasi bagi PCA dan LSA pada sistem Mjolnir. Mengingat kompleksitas komputasi SVD standar yang tinggi untuk matriks berdimensi besar, implementasi pada sistem ini mengadopsi metode \textbf{Power Iteration} sebagai pendekatan numerik yang efisien untuk mengestimasi \textit{eigenvectors} dan \textit{eigenvalues} dominan.
+
+Metode Power Iteration merupakan algoritma iteratif yang digunakan untuk menghitung \textit{eigenvector} dominan (eigenvector dengan eigenvalue terbesar dalam nilai absolut) dari suatu matriks. Prinsip kerjanya didasarkan pada observasi bahwa perkalian berulang suatu vektor dengan matriks akan menyebabkan vektor tersebut secara bertahap \textit{align} dengan eigenvector dominan.
+
+Diberikan matriks simetris $M \in \mathbb{R}^{n \times n}$ dengan eigenpairs $(\lambda_1, v_1), (\lambda_2, v_2), \ldots, (\lambda_n, v_n)$ yang terurut sedemikian sehingga $|\lambda_1| > |\lambda_2| \geq \cdots \geq |\lambda_n|$. Untuk vektor awal sembarang $x^{(0)}$ yang tidak ortogonal terhadap $v_1$, iterasi:
+\[
+x^{(k+1)} = \frac{M x^{(k)}}{\|M x^{(k)}\|_2}
+\]
+akan konvergen ke $v_1$ seiring bertambahnya $k$. Laju konvergensi bergantung pada rasio $|\lambda_2/\lambda_1|$; semakin kecil rasio ini, semakin cepat konvergensinya.
+
+Untuk memperoleh lebih dari satu eigenpair, digunakan teknik \textbf{deflasi matriks}. Setelah eigenpair $(\lambda_i, v_i)$ ditemukan, matriks di-\textit{deflate} dengan menghilangkan kontribusi eigenvector tersebut:
+\[
+M_{i+1} = M_i - \lambda_i v_i v_i^T
+\]
+Proses ini diulang hingga $k$ eigenpair yang diinginkan diperoleh. Algoritma lengkapnya adalah sebagai berikut:
+
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Inisialisasi vektor $v^{(0)} \in \mathbb{R}^n$ dengan nilai uniform $\frac{1}{\sqrt{n}}$ dan normalisasi $\|v^{(0)}\|_2 = 1$
+  \item Lakukan iterasi hingga konvergen:
+  \begin{enumerate}[label=\alph*.]
+    \item Hitung $w = M v^{(t)}$
+    \item Hitung eigenvalue dengan \textit{Rayleigh quotient}: $\lambda = (v^{(t)})^T w$
+    \item Normalisasi: $v^{(t+1)} = w / \|w\|_2$
+    \item Periksa konvergensi: jika $\|v^{(t+1)} - v^{(t)}\|_2 < \epsilon$, berhenti
+  \end{enumerate}
+  \item Simpan eigenpair $(\lambda, v)$ yang ditemukan
+  \item Deflasi matriks: $M \leftarrow M - \lambda v v^T$
+  \item Ulangi langkah 1--4 untuk eigenpair berikutnya
+\end{enumerate}
+
+Pada implementasi Mjolnir, digunakan $\epsilon = 10^{-12}$ sebagai toleransi konvergensi dan maksimum 200 iterasi per eigenvector.
+
+SVD dari matriks $A \in \mathbb{R}^{m \times n}$ dinyatakan sebagai $A = U \Sigma V^T$. Hubungan antara SVD dan eigendecomposition adalah:
+\begin{itemize}[leftmargin=1.5em]
+  \item Kolom-kolom $V$ (right singular vectors) adalah eigenvectors dari $A^T A$
+  \item Kolom-kolom $U$ (left singular vectors) adalah eigenvectors dari $A A^T$
+  \item Singular values $\sigma_i$ adalah akar kuadrat dari eigenvalues: $\sigma_i = \sqrt{\lambda_i}$
+\end{itemize}
+
+Oleh karena itu, algoritma SVD pada Mjolnir diimplementasikan dengan langkah-langkah:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Hitung matriks Gram $G = A^T A \in \mathbb{R}^{n \times n}$
+  \item Terapkan Power Iteration dengan deflasi pada $G$ untuk memperoleh $k$ eigenpairs $(\lambda_i, v_i)$
+  \item Hitung singular values: $\sigma_i = \sqrt{\max(0, \lambda_i)}$
+  \item Hitung left singular vectors: $u_i = \frac{1}{\sigma_i} A v_i$ untuk setiap $\sigma_i > 0$
+  \item Lakukan pengecekan ortogonalitas pada $U$; jika diperlukan, terapkan \textit{Modified Gram-Schmidt} untuk ortogonalisasi ulang
+  \item Susun matriks $U_k$, $\Sigma_k$, dan $V_k^T$ dengan $k$ komponen terbesar
+\end{enumerate}
+
+Kompleksitas waktu algoritma ini adalah $O(k \cdot t \cdot n^2)$ dengan $k$ jumlah komponen yang diinginkan, $t$ rata-rata iterasi per eigenvector, dan $n$ dimensi matriks. Pendekatan ini jauh lebih efisien dibandingkan SVD penuh untuk kasus $k \ll n$.
+
+\subsubsection{Implementasi PCA untuk Image Retrieval}
+
+Principal Component Analysis (PCA) diterapkan pada sistem Mjolnir sebagai metode reduksi dimensi untuk representasi gambar sampul buku. Tujuan utamanya adalah mentransformasi data gambar berdimensi tinggi ke ruang fitur berdimensi rendah yang tetap mempertahankan informasi visual esensial, sehingga proses pencarian kemiripan dapat dilakukan secara efisien.
+
+Diberikan koleksi $N$ gambar yang masing-masing direpresentasikan sebagai vektor $x_i \in \mathbb{R}^d$ (dengan $d = 60000$ untuk gambar grayscale berukuran $200 \times 300$ piksel), PCA bertujuan menemukan proyeksi linear ke subruang berdimensi $k$ ($k \ll d$) yang memaksimalkan variansi data terproyeksi.
+
+Langkah pertama adalah menghitung vektor rata-rata dan melakukan \textit{centering} data:
+\[
+\mu = \frac{1}{N} \sum_{i=1}^{N} x_i, \qquad \tilde{x}_i = x_i - \mu
+\]
+
+Matriks data ter-\textit{center} disusun sebagai $X = [\tilde{x}_1, \tilde{x}_2, \ldots, \tilde{x}_N] \in \mathbb{R}^{d \times N}$. Matriks kovarians sampel diberikan oleh:
+\[
+C = \frac{1}{N} X X^T \in \mathbb{R}^{d \times d}
+\]
+
+Principal components adalah eigenvectors dari $C$ yang bersesuaian dengan eigenvalues terbesar. Namun, karena $d$ sangat besar (60000), komputasi langsung eigendecomposition pada $C$ tidak efisien. Sebagai alternatif, digunakan \textit{trick} SVD: dengan menerapkan SVD pada $X = U \Sigma V^T$, diperoleh bahwa kolom-kolom $U$ adalah eigenvectors dari $XX^T$ (proporsional dengan $C$).
+
+\textbf{Pipeline Preprocessing Gambar}
+
+Sebelum PCA diterapkan, setiap gambar sampul melalui tahapan preprocessing berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{Pembacaan gambar}: File gambar (.jpg atau .png) dibaca menggunakan \textit{standard library} Go
+  \item \textbf{Konversi grayscale}: Citra RGB dikonversi ke grayscale menggunakan formula luminositas standar ITU-R BT.709:
+  \[
+  I(x,y) = 0.2126 \cdot R(x,y) + 0.7152 \cdot G(x,y) + 0.0722 \cdot B(x,y)
+  \]
+  \item \textbf{Normalisasi dimensi}: Gambar di-\textit{resize} ke ukuran standar $200 \times 300$ piksel untuk memastikan konsistensi dimensi antar sampel
+  \item \textbf{Normalisasi intensitas}: Nilai piksel dinormalisasi ke rentang $[0, 1]$ dengan membagi dengan 255
+  \item \textbf{Vektorisasi}: Matriks 2D gambar di-\textit{flatten} menjadi vektor 1D dengan urutan \textit{row-major}, menghasilkan vektor berdimensi 60000
+  \item \textbf{Centering}: Vektor rata-rata $\mu$ dikurangkan dari setiap vektor gambar
+\end{enumerate}
+
+\textbf{Proses Training PCA}
+
+Proses training PCA dilakukan saat inisialisasi server dengan langkah-langkah:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Kumpulkan seluruh vektor gambar ter-\textit{center} ke dalam matriks $X \in \mathbb{R}^{60000 \times 523}$
+  \item Terapkan truncated SVD menggunakan implementasi Power Iteration untuk memperoleh $k = 50$ komponen utama
+  \item Simpan matriks proyeksi $U_k \in \mathbb{R}^{60000 \times 50}$ dan vektor rata-rata $\mu$
+  \item Proyeksikan seluruh gambar dataset ke ruang PCA: $C = U_k^T X$ menghasilkan koefisien $C \in \mathbb{R}^{50 \times 523}$
+  \item \textit{Cache} koefisien PCA di memori untuk akses cepat saat \textit{query}
+\end{enumerate}
+
+Dengan $k = 50$ komponen, sistem mampu mempertahankan informasi visual yang cukup untuk membedakan sampul buku, memberikan \textit{trade-off} optimal antara akurasi representasi dan efisiensi komputasi.
+
+\textbf{Proses Query dan Pencarian Kemiripan}
+
+Ketika pengguna mengunggah gambar \textit{query}, sistem melakukan pencarian kemiripan dengan prosedur:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Preprocess gambar \textit{query} dengan pipeline yang identik dengan training
+  \item Proyeksikan ke ruang PCA: $c_q = U_k^T (x_q - \mu) \in \mathbb{R}^{50}$
+  \item Hitung \textit{cosine similarity} antara $c_q$ dengan setiap koefisien gambar dataset:
+  \[
+  \text{sim}(c_q, c_i) = \frac{c_q \cdot c_i}{\|c_q\|_2 \|c_i\|_2}
+  \]
+  \item Urutkan hasil berdasarkan skor kemiripan secara \textit{descending}
+  \item Kembalikan $N$ buku dengan kemiripan tertinggi
+\end{enumerate}
+
+Penggunaan \textit{cosine similarity} dipilih karena lebih robust terhadap variasi intensitas pencahayaan dibandingkan jarak Euclidean, sehingga menghasilkan hasil pencarian yang lebih akurat.
+
+\subsubsection{Implementasi LSA untuk Text-Based Recommendation}
+
+Latent Semantic Analysis (LSA) diimplementasikan sebagai metode untuk menangkap hubungan semantik laten antar dokumen (buku) dalam koleksi. Berbeda dengan pencarian berbasis \textit{keyword matching} konvensional, LSA mampu mengidentifikasi keterkaitan tematik antar dokumen meskipun tidak memiliki kata-kata yang sama secara eksplisit, sehingga menghasilkan rekomendasi yang lebih relevan secara semantik.
+
+LSA didasarkan pada hipotesis bahwa kata-kata yang muncul dalam konteks serupa cenderung memiliki makna yang berkaitan. Dengan mereduksi dimensi ruang term-document menggunakan SVD, LSA mengungkap struktur semantik laten yang tersembunyi di balik distribusi kata-kata dalam korpus.
+
+Diberikan matriks term-document $A \in \mathbb{R}^{m \times n}$ dengan $m$ kata unik dan $n$ dokumen, LSA mendekomposisi $A$ menggunakan truncated SVD:
+\[
+A \approx U_k \Sigma_k V_k^T
+\]
+di mana $k$ adalah jumlah topik laten yang dipertahankan. Dalam representasi ini:
+\begin{itemize}[leftmargin=1.5em]
+  \item $U_k \in \mathbb{R}^{m \times k}$: representasi kata-kata dalam ruang semantik $k$-dimensional
+  \item $\Sigma_k \in \mathbb{R}^{k \times k}$: matriks diagonal berisi bobot kepentingan setiap topik laten
+  \item $V_k \in \mathbb{R}^{n \times k}$: representasi dokumen dalam ruang semantik $k$-dimensional
+\end{itemize}
+
+\textbf{Pipeline Preprocessing Teks}
+
+Kualitas model LSA sangat bergantung pada preprocessing teks yang tepat. Pipeline preprocessing yang diterapkan meliputi:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{Tokenizing}: Teks dipecah menjadi token-token individual berdasarkan \textit{whitespace} dan tanda baca
+  \item \textbf{Case folding}: Seluruh karakter dikonversi ke huruf kecil untuk normalisasi
+  \item \textbf{Filtering karakter}: Hanya karakter alfabet yang dipertahankan, simbol dan angka dihapus
+  \item \textbf{Stemming}: Kata-kata direduksi ke bentuk dasarnya menggunakan algoritma Porter Stemmer (Snowball) untuk menggabungkan variasi morfologis
+  \item \textbf{Stopword removal}: Kata-kata umum yang tidak membawa informasi semantik signifikan (seperti ``the'', ``is'', ``and'') dihapus menggunakan daftar sekitar 315 \textit{stopwords} bahasa Inggris
+\end{enumerate}
+
+\textbf{Pembobotan TF-IDF}
+
+Matriks term-document dibobot menggunakan skema TF-IDF (\textit{Term Frequency-Inverse Document Frequency}) untuk memberikan bobot lebih tinggi pada kata-kata yang diskriminatif. Untuk term $t$ dalam dokumen $d$:
+\[
+\text{TF}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}
+\]
+di mana $f_{t,d}$ adalah frekuensi kemunculan term $t$ dalam dokumen $d$. Komponen IDF dihitung sebagai:
+\[
+\text{IDF}(t) = \log_{10} \left( \frac{N}{1 + df_t} \right)
+\]
+dengan $N$ adalah total dokumen dalam korpus dan $df_t$ adalah jumlah dokumen yang mengandung term $t$. Bobot TF-IDF final adalah:
+\[
+\text{TF-IDF}(t, d) = \text{TF}(t, d) \times \text{IDF}(t)
+\]
+
+Matriks TF-IDF $A$ berukuran $m \times n$ dengan $m$ adalah ukuran vocabulary dan $n = 523$ dokumen.
+
+\textbf{Proses Training LSA}
+
+Proses training LSA dilakukan dengan tahapan:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Konstruksi matriks TF-IDF $A$ dari seluruh korpus buku secara paralel
+  \item Terapkan truncated SVD menggunakan Power Iteration untuk memperoleh $k = 50$ komponen laten
+  \item Hitung representasi dokumen dalam ruang laten: $D = V_k \Sigma_k \in \mathbb{R}^{n \times k}$
+  \item Normalisasi setiap vektor dokumen: $d_i^{\text{norm}} = \frac{d_i}{\|d_i\|_2}$
+  \item Simpan embedding ternormalisasi untuk seluruh dokumen
+\end{enumerate}
+
+Pemilihan $k = 50$ didasarkan pada eksperimen empiris yang menunjukkan bahwa nilai tersebut memberikan keseimbangan optimal antara granularitas topik dan generalisasi semantik.
+
+\textbf{Rekomendasi Dokumen Serupa}
+
+Rekomendasi buku terkait dihasilkan dengan mengukur \textit{cosine similarity} antar embedding dokumen dalam ruang laten. Untuk dokumen \textit{query} $q$, proses rekomendasi adalah:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Ambil embedding ternormalisasi dokumen \textit{query}: $e_q = D_{\text{norm}}[q]$
+  \item Hitung similaritas dengan seluruh dokumen lain:
+  \[
+  \text{sim}(e_q, e_i) = e_q \cdot e_i = \sum_{j=1}^{k} e_{q,j} \cdot e_{i,j}
+  \]
+  Karena vektor sudah ternormalisasi, dot product ekuivalen dengan cosine similarity.
+  \item Urutkan dokumen berdasarkan skor similaritas secara descending
+  \item Kembalikan 5 dokumen teratas (tidak termasuk dokumen query itu sendiri)
+\end{enumerate}
+
+\textbf{Query Folding untuk Pencarian Teks}
+
+Selain rekomendasi berbasis dokumen yang sudah ada, sistem juga mendukung pencarian menggunakan teks query baru yang diunggah pengguna. Proses \textit{query folding} untuk memproyeksikan query baru ke ruang semantik adalah:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Preprocessing teks query dengan pipeline yang sama (tokenize, lowercase, stem, remove stopwords)
+  \item Konstruksi vektor TF-IDF query $q \in \mathbb{R}^m$ menggunakan vocabulary dan bobot IDF dari training
+  \item Proyeksikan ke ruang laten: $q_{\text{lsa}} = U_k^T q$
+  \item Normalisasi: $q_{\text{norm}} = q_{\text{lsa}} / \|q_{\text{lsa}}\|_2$
+  \item Hitung similaritas dengan seluruh dokumen dan kembalikan hasil terurut
+\end{enumerate}
+
+Pendekatan ini memungkinkan pencarian semantik yang fleksibel, di mana pengguna dapat menemukan buku-buku yang relevan secara tematik meskipun kata-kata dalam query tidak muncul secara eksplisit dalam dokumen target.
+
+
+\subsection{Implementasi Frontend}
+
+Frontend Mjolnir dikembangkan sebagai aplikasi \textit{Single Page Application} (SPA) menggunakan \textbf{React} dengan
+ \textbf{TypeScript} untuk memastikan \textit{type safety}, reaktifitas terhadap perubahan state aplikasi, serta maintainability 
+ kode. Pemilihan \textit{tech stack} ini bertujuan untuk memberikan pengalaman pengguna yang responsif, interaktif, dan estetis. 
+ Bagian ini akan menjelaskan arsitektur frontend, komponen-komponen utama, serta prinsip-prinsip UI/UX yang diterapkan dalam pengembangan antarmuka sistem.
+
+\subsubsection{Arsitektur dan Struktur Aplikasi}
+
+Aplikasi frontend dibangun dengan arsitektur berbasis komponen (\textit{component-based architecture}) yang memisahkan 
+logika bisnis, presentasi, dan manajemen state secara modular. Struktur direktori proyek diorganisasi sebagai berikut:
+
+\begin{verbatim}
+src/
+    main.tsx               Entry point aplikasi
+    style.css              Global styles dengan Tailwind CSS
+    components/            Komponen reusable (AppBar, Glassmorphism)
+    hooks/                 Custom hooks dan Context API
+    pages/                 Halaman utama (Home, Catalog, Book, About)
+    assets/                Font dan aset statis
+    hooks/                Custom hooks dan Context API
+\end{verbatim}
+
+Navigasi antar halaman diimplementasikan menggunakan \textbf{React Router} dengan pendekatan \textit{client-side routing}. 
+Uniknya, halaman utama menggunakan sistem \textit{slide-based navigation} yang memungkinkan transisi horizontal yang smooth antar section 
+(Home, Catalog, About) tanpa melakukan \textit{full page reload}. Mekanisme ini diimplementasikan melalui komponen \texttt{Slides.tsx} yang mengatur posisi viewport menggunakan CSS transform:
+
+\begin{verbatim}
+transform: translateX(-${current * 100}vw)
+\end{verbatim}
+
+State halaman aktif disimpan di \texttt{localStorage} untuk mempertahankan posisi pengguna ketika kembali ke aplikasi.
+
+\subsubsection{State Management}
+
+Manajemen state global diimplementasikan menggunakan \textbf{React Context API} yang menyediakan solusi
+ tanpa memerlukan \textit{library} eksternal seperti Redux. \texttt{SearchContext} berfungsi 
+ sebagai \textit{single source of truth} untuk seluruh state yang berkaitan dengan pencarian dan katalog buku:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{query}: String pencarian yang diinput pengguna
+  \item \texttt{books}: Array hasil pencarian atau daftar buku
+  \item \texttt{isLoading}: Boolean untuk menampilkan loading state
+  \item \texttt{imageOrText}: Flag untuk membedakan mode pencarian (gambar/teks)
+  \item \texttt{currentPage}, \texttt{totalPages}: State untuk paginasi
+\end{itemize}
+
+Custom hook \texttt{useSearch()} menyediakan interface yang bersih untuk mengakses context dengan fitur-fitur
+ seperti \texttt{fetchBooks()}, \texttt{fetchBooksByImage()}, \texttt{nextPage()}, dan \texttt{prevPage()}. 
+ Pendekatan ini menghindari \textit{prop drilling} dan memastikan konsistensi state di seluruh komponen.
+
+\subsubsection{Integrasi dengan Backend API}
+
+Komunikasi antara frontend dan backend dilakukan melalui \textbf{REST API} menggunakan \texttt{fetch()} native JavaScript. Terdapat tiga jenis request utama:
+
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{GET /books}: Mengambil daftar buku dengan parameter paginasi (\texttt{limit}, \texttt{offset}) dan filter pencarian (\texttt{query})
+  \item \textbf{GET /books/:id}: Mengambil detail buku beserta 5 rekomendasi dari LSA
+  \item \textbf{POST /image}: Mengirim gambar untuk pencarian visual menggunakan \texttt{FormData}
+  \item \textbf{POST /text}: Mengirim teks pencarian untuk mendapatkan rekomendasi berbasis LSA
+\end{enumerate}
+
+Setiap request dilengkapi dengan \textit{error handling} yang menampilkan notifikasi menggunakan \textbf{Sonner}
+ (toast library) apabila terjadi kegagalan. Loading state ditampilkan selama proses \textit{fetching} untuk 
+ memberikan \textit{feedback} kepada pengguna.
+
+\subsubsection{Prinsip UI/UX yang Diterapkan}
+
+Pengembangan antarmuka Mjolnir mengadopsi berbagai prinsip \textit{User Interface} dan \textit{User Experience} untuk memastikan aplikasi tidak hanya fungsional tetapi juga menyenangkan untuk digunakan. Berikut adalah prinsip-prinsip utama yang diimplementasikan:
+
+\textbf{1. Visual Hierarchy dan Konsistensi:} Sistem tipografi yang konsisten diterapkan menggunakan font \textbf{SF Pro}. 
+Konsistensi visual dijaga melalui penggunaan \textit{design tokens} yang didefinisikan dalam Tailwind CSS, termasuk spacing, 
+border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi mengikuti hierarki yang jelas:
+\begin{itemize}[leftmargin=1.5em]
+  \item Heading 1 (h1): 6xl--8xl untuk judul utama halaman.
+  \item Heading 2 (h2): 5xl--7xl untuk section headers.
+  \item Heading 3 (h3): 3xl--5xl untuk subsection.
+  \item Body text: text-base hingga text-lg untuk konten.
+\end{itemize}
+
+\textbf{2. Glassmorphism Design:} Aplikasi mengadopsi estetika \textbf{glassmorphism} yang ditandai dengan
+ elemen-elemen semi-transparan dengan efek blur. Pendekatan ini memberikan kesan modern dan elegan sambil
+  mempertahankan keterbacaan konten di atas background gambar yang dinamis. Class \texttt{bg-glass} mendefinisikan style ini:
+\begin{verbatim}
+.bg-glass {
+  @apply bg-clip-padding backdrop-blur border-b 
+         border-gray-800/5 shadow rounded-xl bg-white/10;
+}
+\end{verbatim}
+
+
+\textbf{3. Responsive Design:} Seluruh komponen didesain dengan pendekatan \textit{mobile-first} dan menggunakan breakpoint responsif Tailwind CSS:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{sm} (640px): Penyesuaian untuk smartphone landscape.
+  \item \texttt{md} (768px): Layout tablet dengan grid multi-kolom.
+  \item \texttt{lg} (1024px): Layout desktop dengan navigasi horizontal.
+\end{itemize}
+
+
+\textbf{4. Micro-interactions dan Animasi:} Animasi diimplementasikan menggunakan library \textbf{Framer Motion} untuk
+ memberikan \textit{feedback} visual yang halus:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textit{Efek hover}: Scale 1.05 dengan translasi vertikal -5px pada book cards.
+  \item \textit{Responsive feedback pada click}: Scale 0.95 untuk memberikan kesan tombol ditekan.
+  \item \textit{Transition }: Fade-in dengan durasi 300ms saat komponen dimuat.
+\end{itemize}
+
+\textbf{5. Feedback dan Affordance}
+Setiap elemen interaktif memberikan \textit{feedback} yang jelas kepada pengguna:
+\begin{itemize}[leftmargin=1.5em]
+  \item Tombol memiliki efek \texttt{hover:opacity-60} dan \texttt{active:scale-95}
+  \item Loading state ditampilkan dengan teks ``Memuat katalog...'' saat data sedang di-fetch.
+  \item Empty state dengan pesan ``No books matched your keyword'' ketika pencarian tidak membuahkan hasil.
+  \item Cursor berubah menjadi pointer pada elemen yang dapat diklik.
+\end{itemize}
+
+\subsection{Dataset dan Preprocessing}
+
+Dataset yang digunakan pada sistem Mjolnir adalah koleksi 523 buku berbahasa Inggris yang disediakan oleh asisten tugas besar IF2123. Setiap buku terdiri dari tiga komponen utama: metadata (ID, title), konten teks (file .txt), dan gambar sampul (file .jpg).
+
+\subsubsection{Struktur Dataset}
+
+Dataset disimpan dalam struktur file-based dengan organisasi sebagai berikut:
+
+\begin{verbatim}
+data/
+    mapper.json          # Metadata dan file mapping
+    covers/              # 523 gambar sampul (.jpg)
+        1.jpg
+        11.jpg
+        ...
+    txt/            # 523 konten buku (.txt)
+        1.txt
+        11.txt
+        ...
+\end{verbatim}
+
+File \texttt{mapper.json} berisi array JSON dengan struktur:
+\begin{verbatim}
+{
+    "38427": {
+        "title": "The World as Will and Idea (Vol. 1 of 3)",
+        "cover": "covers/38427.jpg",
+        "txt": "txt/38427.txt"
+    },
+    ...
+}
+\end{verbatim}
+
+Dataset memiliki total 523 buku dengan pasangan sampul dan teks. Setiap gambar sampul 
+berukuran standar 200x300 pixels dalam format JPG/JPEG, sedangkan konten teks memiliki 
+panjang bervariasi antara 50.000 hingga 200.000 karakter per buku.
+
+\subsection{Containerization dengan Docker}
+
+Untuk memastikan portabilitas dan kemudahan deployment, sistem Mjolnir dikemas menggunakan teknologi \textbf{Docker}. Docker menyediakan mekanisme containerization yang mengisolasi aplikasi beserta seluruh dependensinya ke dalam unit yang dapat dijalankan secara konsisten di berbagai lingkungan, mulai dari mesin pengembang hingga server produksi. Bagian ini menjelaskan arsitektur container, strategi build, konfigurasi environment, serta prosedur deployment yang diterapkan pada sistem.
+
+\subsubsection{Arsitektur Container}
+
+Sistem Mjolnir mengadopsi arsitektur \textit{microservices} sederhana dengan dua container terpisah: satu untuk backend (API server) dan satu untuk frontend (web server). 
+Pemisahan ini memberikan beberapa keuntungan seperti isolasi, skalabilitas, maintainability, dan optimasi resource.
+Kedua container berkomunikasi melalui HTTP REST API, dengan frontend melakukan request ke backend untuk mengambil data buku dan mengirim query pencarian.
+
+\subsubsection{Backend Container (be.Dockerfile)}
+
+Container backend dibangun menggunakan strategi \textbf{multi-stage build} untuk mengoptimalkan ukuran image final. Pendekatan ini memisahkan proses kompilasi dari runtime environment, sehingga image produksi hanya berisi artifact yang diperlukan untuk menjalankan aplikasi.
+
+ \vspace{0.5cm}
+\textbf{Stage 1 - Build Stage:} Stage pertama menggunakan base image \texttt{golang:1.22} yang menyediakan toolchain Go lengkap untuk kompilasi:
+
+\begin{verbatim}
+FROM golang:1.22 AS backend
+ENV GOTOOLCHAIN=auto
+WORKDIR /backend
+COPY src/backend/go.mod src/backend/go.sum ./
+RUN go mod download
+COPY src/backend .
+RUN GOOS=linux go build -o mjolnir ./main.go
+\end{verbatim}
+
+Proses build dimulai dengan menyalin file \texttt{go.mod} dan \texttt{go.sum} terlebih dahulu, kemudian menjalankan \texttt{go mod download} untuk mengunduh dependencies. Strategi ini memanfaatkan \textit{Docker layer caching}---jika dependencies tidak berubah, layer ini tidak perlu di-rebuild, mempercepat proses build secara signifikan. Selanjutnya, source code disalin dan dikompilasi menjadi binary executable bernama \texttt{mjolnir} dengan target sistem operasi Linux.
+
+ \vspace{0.5cm}
+\textbf{Stage 2 - Runtime Stage:} Stage kedua menggunakan base image \texttt{ubuntu:22.04} yang menyediakan runtime environment minimal:
+
+\begin{verbatim}
+FROM ubuntu:22.04
+WORKDIR /app
+COPY --from=backend /backend/mjolnir .
+RUN mkdir -p /app/data
+VOLUME ["/app/data"]
+EXPOSE 21232
+ENTRYPOINT ["./mjolnir"]
+\end{verbatim}
+
+Hanya binary hasil kompilasi yang disalin dari stage pertama, tanpa menyertakan source code atau toolchain Go. Direktori 
+\texttt{/app/data} dideklarasikan sebagai \texttt{VOLUME} untuk memungkinkan mounting dataset dari host system. Container
+ mengekspos port 21232 untuk menerima HTTP requests.
+ 
+\subsubsection{Frontend Container (fe.Dockerfile)}
+
+Container frontend juga menggunakan multi-stage build dengan pemisahan antara build environment dan production web server.
+
+\vspace{0.5cm}
+
+\textbf{Stage 1 - Build Stage:} Stage pertama menggunakan \texttt{oven/bun:1} sebagai runtime untuk build process:
+
+\begin{verbatim}
+FROM oven/bun:1 AS build
+WORKDIR /app
+COPY src/frontend/package*.json src/frontend/bun.lock* ./
+RUN bun install
+COPY src/frontend .
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+RUN bun run build
+\end{verbatim}
+
+Bun dipilih karena kecepatannya yang superior dibanding npm/yarn dalam proses instalasi dependencies dan bundling. 
+Build argument \texttt{VITE\_API\_URL} memungkinkan konfigurasi endpoint backend pada saat build, yang akan di-inject
+ ke dalam bundle JavaScript melalui environment variable Vite.
+
+ \vspace{0.5cm}
+
+\textbf{Stage 2 - Runtime Stage:} Stage kedua menggunakan \texttt{nginx:alpine} sebagai web server untuk menyajikan static files:
+
+\begin{verbatim}
+FROM nginx:alpine
+COPY nginx-frontend.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+\end{verbatim}
+
+Nginx dipilih karena performanya yang tinggi dalam menyajikan static files dan kemampuannya menangani concurrent connections dengan resource footprint yang minimal.
+
+\subsubsection{Konfigurasi Nginx untuk SPA}
+
+Single Page Application memerlukan konfigurasi khusus agar routing pada sisi client berfungsi dengan benar jika ingin menghubungkan aplikasi ini ke suatu domain. File \texttt{nginx-frontend.conf} mengatur behavior ini:
+
+\begin{verbatim}
+server {
+    listen 80;
+    server_name xxx.yyy.zzz
+    
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+\end{verbatim}
+
+Direktif \texttt{try\_files} memastikan bahwa setiap request yang tidak cocok dengan file statis akan di-fallback ke \texttt{index.html}, memungkinkan React Router menangani routing pada sisi client.
+
+\subsubsection{Environment Variables dan Konfigurasi}
+
+Sistem menggunakan environment variables untuk konfigurasi yang fleksibel tanpa perlu memodifikasi kode atau rebuild image.
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{FRONTEND\_URL}: URL frontend untuk konfigurasi CORS (Cross-Origin Resource Sharing)
+  \item \texttt{VITE\_API\_URL}: URL backend untuk API fetching
+  \item \texttt{PORT}: Port dimana backend akan di-serve
+\end{itemize}
+
+
+Environment variables ini memungkinkan deployment ke berbagai environment (development, staging, production) dengan konfigurasi yang berbeda tanpa perlu mengubah kode.
+
+\subsubsection{Volume Mounting untuk Dataset}
+
+Dataset buku (gambar sampul dan file teks) tidak di-embed ke dalam container, melainkan di-mount sebagai volume pada saat runtime:
+
+\begin{verbatim}
+docker run -d --name mjolnir-backend \
+  -p 21232:21232 \
+  -v ~/apps/algeo-izin/data:/app/data:ro \
+  jsndwrd/mjolnir-backend:latest
+\end{verbatim}
+
+Flag \texttt{:ro} (read-only) memastikan container tidak dapat memodifikasi dataset, menjaga integritas data. Pendekatan ini memberikan 
+beberapa keuntungan seperti ukuran image yang lebih kecil dan kemudahan akses dataset dari kedua container.
+
+\subsubsection{Prosedur Deployment}
+
+Deployment sistem Mjolnir dilakukan secara terpisah untuk komponen backend dan frontend. Berikut adalah prosedur deployment untuk masing-masing komponen:
+
+\begin{enumerate}
+    \item {Deployment Local\newline
+Untuk menguji apakah docker image dapat dijalankan pada local environment.
+\begin{verbatim}
+# Build dan jalankan backend
+docker build -t mjolnir-backend-local -f be.Dockerfile .
+docker run --rm -p 21232:21232 -e FRONTEND_URL=http://localhost:21231 \
+    -v "<directory-root>/algeo2-mjolnir/src/backend/data:/app/data:ro" \
+    mjolnir-backend-local
+
+# Build dan jalankan frontend
+docker build -t mjolnir-frontend-local \
+    --build-arg VITE_API_URL=http://localhost:21232 \
+    -f fe.Dockerfile .
+docker run --rm -p 21231:80 mjolnir-frontend-local
+\end{verbatim}}
+
+Setelah kedua container berjalan, aplikasi dapat diakses melalui browser pada alamat \texttt{http://localhost:21231}.
+    \item {Deployment Server\
+
+Untuk menjalankan backend server, lakukan build Docker image dan jalankan container dengan konfigurasi berikut:
+\begin{verbatim}
+# Build image backend
+docker build -t mjolnir-backend:latest . -f be.Dockerfile
+
+# Jalankan container backend
+docker run -d --name mjolnir-backend \
+  -p 21232:21232 \
+  -e FRONTEND_URL=http://<SERVER_IP>:21231 \
+  -v ~/data:/app/data:ro \
+  mjolnir-backend:latest
+\end{verbatim}
+
+Parameter yang digunakan:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{-d}: Menjalankan container dalam mode detached (background)
+  \item \texttt{-p 21232:21232}: Mapping port 21232 dari host ke container
+  \item \texttt{-e FRONTEND\_URL}: Environment variable untuk konfigurasi CORS
+  \item \texttt{-v}: Mount volume dataset dengan mode read-only
+\end{itemize}
+
+Untuk menjalankan frontend web server, build Docker image dengan menyertakan URL backend sebagai build argument:
+
+\begin{verbatim}
+# Build image frontend
+docker build -t mjolnir-frontend:latest \
+  --build-arg VITE_API_URL=http://<SERVER_IP>:21232 \
+  -f fe.Dockerfile .
+
+# Jalankan container frontend
+docker run -d --name mjolnir-frontend \
+  -p 21231:80 \
+  mjolnir-frontend:latest
+\end{verbatim}
+
+Parameter yang digunakan:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{--build-arg VITE\_API\_URL}: Menyertakan URL backend API pada saat build
+  \item \texttt{-p 21231:80}: Mapping port 21231 dari host ke port 80 (Nginx) di container
+\end{itemize}
+
+Setelah kedua container berjalan, aplikasi dapat diakses melalui browser pada alamat \texttt{http://<SERVER\_IP>:21231}.
+    
+    }
+\end{enumerate}
+
+
+
+
+
+\section{Eksperimen dan Analisis}
+
+Bab ini menyajikan hasil eksekusi sistem Mjolnir terhadap berbagai kasus uji untuk memvalidasi fungsionalitas pencarian berbasis teks (LSA) dan pencarian berbasis gambar (PCA), serta fitur rekomendasi buku. Setiap kasus uji dilengkapi dengan tangkapan layar hasil eksekusi dan analisis relevansi hasil yang diperoleh.
+
+% ==================================================
+% 4.1 Pencarian Buku Berdasarkan Judul (Text Search)
+% ==================================================
+\subsection{Pencarian Buku Berdasarkan Judul}
+Pencarian berbasis teks menggunakan algoritma \textbf{string matching} untuk menemukan buku yang judulnya mengandung kata kunci yang diinputkan user. Sistem melakukan \textit{substring matching} dengan \textit{case-insensitive comparison}, di mana setiap buku yang judulnya mengandung query (sebagai substring) akan dikembalikan sebagai hasil pencarian. Hasil ditampilkan secara berurutan dengan paginasi untuk memudahkan navigasi user.
+
+
+
+% ---------- Kasus Uji 1 ----------
+\subsubsection{Kasus Uji 1: Query "Alice"}
+
+\textbf{Input Query:} "Alice"
+
+\textbf{Deskripsi:} Query ini bertujuan mencari buku-buku yang memiliki kata "alice" pada judulnya.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{411.png}
+    \label{fig:text1}
+\end{figure}
+
+\textbf{Analisis:} 
+Hasil pencarian berhasil menunjukkan hanya 2 buku dimana hanya dua buku ini di dataset yang memiliki kata "alice".
+
+% ---------- Kasus Uji 2 ----------
+\subsubsection{Kasus Uji 2: Query "War"}
+
+\textbf{Input Query:} "War"
+
+\textbf{Deskripsi:} Query ini bertujuan mencari buku-buku yang memiliki kata "war" pada judulnya.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{412.png}
+    \label{fig:text2}
+\end{figure}
+
+\textbf{Analisis:}
+Hasil pencarian menunjukkan buku-buku yang relevan dengan kata kunci "War" yang dicari dengan menggunakan \textit{substring matching}.
+
+% ---------- Kasus Uji 3 ----------
+\subsubsection{Kasus Uji 3: Query "Democracy"}
+
+\textbf{Input Query:} "Democracy"
+
+\textbf{Deskripsi:} Query ini bertujuan mencari buku-buku yang memiliki kata "democracy" pada judulnya.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{413.png}
+    \label{fig:text3}
+\end{figure}
+
+\textbf{Analisis:}
+Hasil menunjukkan buku-buku tentang demokrasi, aplikasi berhasil menemukan buku dengan kata "democracy" dalam judulnya.
+
+
+% ---------- Kasus Uji 1 ----------
+% ==================================================
+% 4.2 Pencarian Buku Berdasarkan Gambar Sampul (Dataset)
+% ==================================================
+\subsection{Pencarian Buku Berdasarkan Gambar Sampul dari Dataset}
+
+Pencarian berbasis gambar menggunakan algoritma Principal Component Analysis (PCA) untuk image similarity search. Gambar sampul di-preprocess (grayscale, resize, flatten), kemudian di-project ke PCA space. Similarity dihitung menggunakan Euclidean distance.
+
+% ---------- Kasus Uji 1 ----------
+\subsubsection{Kasus Uji 1: "The Wonderful Wizard of Oz"}
+
+\textbf{Input:} Upload gambar sampul buku "The Wonderful Wizard of Oz" (Expected Book ID: 55)
+
+\textbf{Deskripsi:} Test case menggunakan cover buku dari dataset untuk validasi akurasi PCA image matching.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{421.png}
+    \label{fig:img1}
+\end{figure}
+
+\textbf{Analisis:}
+Program berhasil mengembalikan buku yang benar dengan Book ID 55 sebagai top-1 result. Hasil lainnya menampilkan buku dengan cover serupa secara visual.
+
+% ---------- Kasus Uji 2 ----------
+\subsubsection{Kasus Uji 2: "A Treatise of Human Nature"}
+
+\textbf{Input:} Upload gambar sampul buku "A Treatise of Human Nature" (Expected Book ID: 4705)
+
+\textbf{Deskripsi:} Test case dengan cover buku yang memiliki pattern geometrik modern untuk validasi PCA terhadap design abstract.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{422.png}
+    \label{fig:img2}
+\end{figure}
+
+\textbf{Analisis:}
+Program berhasil mengembalikan buku yang benar dengan Book ID 4705 sebagai top-1 result. PCA mampu menangkap pattern geometrik.
+
+% ---------- Kasus Uji 3 ----------
+\subsubsection{Kasus Uji 3: "The Adventures of Sherlock Holmes"}
+
+\textbf{Input:} Upload gambar sampul buku "The Adventures of Sherlock Holmes" (Expected Book ID: 1661)
+
+\textbf{Deskripsi:} Test case dengan cover buku klasik berwarna solid dan typography-heavy untuk validasi PCA terhadap design minimalis.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{423.png}
+    \label{fig:img3}
+\end{figure}
+
+\textbf{Analisis:}
+Program berhasil mengembalikan buku yang benar dengan Book ID 1661 sebagai top-1 result. Sistem mampu menangkap karakteristik cover klasik dengan dominasi warna solid dan typography.
+
+% ==================================================
+% 4.3 Pencarian Buku Berdasarkan Gambar Sampul Custom
+% ==================================================
+\subsection{Pencarian Buku Berdasarkan Gambar Sampul Custom}
+
+Kasus uji dengan gambar sampul buku yang tidak ada dalam dataset dan dilakukan secara bebas untuk menguji robustness sistem dalam menangani query baru dan kemampuan generalisasi PCA model.
+
+% ---------- Kasus Uji 1 ----------
+\subsubsection{Kasus Uji 1: Custom Cover "Gulliver'S Travels"}
+
+\textbf{Input:} Upload gambar sampul buku "Gulliver's Travels" 
+
+\textbf{Ekspektasi:} Sistem mengembalikan buku-buku yang memiliki cover mirip dengan buku Gulliver's Travels.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{431.png}
+    \label{fig:custom1}
+\end{figure}
+
+\textbf{Analisis:}
+Sistem berhasil mengenali secara persis cover dari buku Gulliver's Travels dan mengembalikannya di top-1 dan 4 buku lainnya yang memiliki style cover  mirip dengan buku itu.
+
+% ---------- Kasus Uji 2 ----------
+\subsubsection{Kasus Uji 2: Custom Cover "The Wind and Willows"}
+
+\textbf{Input:} Upload gambar sampul buku "The Wind and Willows".
+
+\textbf{Ekspektasi:} Sistem mengembalikan buku-buku yang memiliki cover mirip dengan buku The Wind and Willows.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{432.png}
+    \label{fig:custom1}
+\end{figure}
+
+\textbf{Analisis:}
+Sistem berhasil mengenali secara persis cover dari The Wind and Willows dan mengembalikannya di top-1 dan 4 buku lainnya yang memiliki style cover  mirip dengan buku itu.
+
+% ==================================================
+% 4.4 Rekomendasi Buku
+% ==================================================
+\subsection{Sistem Rekomendasi Buku}
+
+Sistem rekomendasi menggunakan LSA untuk menampilkan 5 buku yang paling relevan secara semantik dengan buku yang sedang dilihat user. Rekomendasi berdasarkan cosine similarity antara document embeddings dalam latent semantic space (50 dimensions).
+
+% ---------- Screenshot 1 ----------
+\subsubsection{Rekomendasi untuk Buku "Alice's Adventures in Wonderland"}
+
+\textbf{Context:} User sedang melihat detail buku "Alice's Adventures in Wonderland" . Sistem menampilkan section "Recommended Books" di bottom halaman dengan 5 buku terkait.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{441.png}
+    \label{fig:rec1}
+\end{figure}
+
+\textbf{Analisis:}
+Buku yang ditampilkan di sistem rekomendasi adalah buku yang memiliki isi mirip dengan buku Alice's Adventures in Wonderland, yang berada di top-1 adalah buku Alice's Adventures in Wonderland juga tetapi dengan edisi lain.
+
+% ---------- Screenshot 2 ----------
+\subsubsection{Rekomendasi untuk Buku "Democracy in America — Volume 1"}
+
+\textbf{Context:} User sedang melihat detail buku "Democracy in America — Volume 1" (CLRS). Sistem menampilkan 5 rekomendasi buku terkait terkait dengan politik dan amerika.
+
+\vspace{0.5em}
+\textbf{Hasil:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{442.png}
+    \label{fig:rec2}
+\end{figure}
+
+\textbf{Analisis:}
+Buku yang ditampilkan di sistem rekomendasi adalah buku yang memiliki isi mirip dengan buku Democracy in America — Volume 1, dari 5 buku tersebut semuanya memiliki hubungan erat dengan buku Democracy in America — Volume 1 dimana 5 buku tersebut antara berisi tentag politik ataupun berisi tentang ekonomi.
+
+% ==================================================
+% 4.5 Analisis Keseluruhan
+% ==================================================
+\subsection{Analisis Keseluruhan Hasil Eksperimen}
+
+Berdasarkan kasus uji yang dilakukan, dapat disimpulkan beberapa hal:
+
+\subsubsection{Efektivitas Text Search (LSA)}
+
+\textbf{Kelebihan:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Cosine similarity scores konsisten (range 0.70-0.95 untuk buku yang relevan)
+\end{itemize}
+
+\textbf{Limitasi:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Bahasa terbatas pada English (stopword list dan vocabulary)
+\end{itemize}
+
+\subsubsection{Efektivitas Image Search (PCA)}
+
+\textbf{Kelebihan:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Self-similarity test 100\% akurat (distance = 0.00 untuk exact match)
+  \item Berhasil menangkap visual patterns: color scheme, layout, typography
+  \item Generalize dengan baik untuk custom covers di luar dataset
+  \item Dimensionality reduction (60000 -> 50) sangat efisien tanpa loss signifikan
+\end{itemize}
+
+\textbf{Limitasi:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Sensitivity terhadap extreme variation (cover dengan ilustrasi complex vs minimalis)
+  \item Grayscale conversion menghilangkan color information (trade-off untuk efisiensi)
+  \item Performance tergantung pada variance explained by k components (87\%)
+\end{itemize}
+
+\subsubsection{Efektivitas Recommendation System}
+
+\textbf{Kelebihan:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Rekomendasi sangat relevan secara topik dengan source book
+  \item Fast response time (<50ms) karena pre-computed embeddings
+  \item Tidak perlu user input, automatic berdasarkan book content
+\end{itemize}
+
+\textbf{Limitasi:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Buku baru perlu di-add ke training untuk dapat rekomendasi akurat
+  \item Tidak personalized (semua user mendapat rekomendasi sama untuk buku yang sama)
+\end{itemize}
+
+\subsubsection{Performance dan Scalability}
+
+\textbf{Metrics yang Dicapai:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Initialization time: sekitar 30 detik untuk 523 buku (preprocessing + training)
+  \item Text search response time: 15-80ms (query to results)
+  \item Image search response time: 40-100ms (termasuk upload processing)
+  \item Recommendation retrieval: 20-40ms (pre-computed similarity)
+  \item Memory footprint: 250-300MB (models + embeddings cached)
+\end{itemize}
+
+\textbf{Scalability Analysis:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Algoritma linear terhadap dataset size: $O(N \cdot k)$ untuk query
+  \item Suitable untuk dataset hingga 10,000 buku dengan implementasi sekarang
+  \item Kemungkinan bottleneck: preprocessing time untuk dataset sangat besar
+  \item Solusi: incremental training atau distributed processing untuk scale-up
+\end{itemize}
+
+\section*{BAB V \quad PENUTUP}
+
+% ==================================================
+% 5.1 Kesimpulan
+% ==================================================
+\subsection{5.1 Kesimpulan}
+
+Berdasarkan pengerjaan Tugas Besar 2 IF2123, dapat disimpulkan beberapa hal:
+
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{Implementasi Algoritma Berhasil}\newline Sistem Mjolnir berhasil mengimplementasikan algoritma Singular Value Decomposition (SVD), Principal Component Analysis (PCA), dan Latent Semantic Analysis (LSA) dari scratch tanpa menggunakan library eksternal untuk operasi matriks lanjutan. Implementasi menggunakan metode Power Iteration untuk eigenvalue decomposition menunjukkan hasil yang akurat dengan convergence yang stabil.
+  
+  \item \textbf{PCA untuk Image Search Efektif}\newline Pencarian berbasis gambar menggunakan PCA berhasil mereduksi dimensi dari 60000 (200x300 pixels grayscale) menjadi k principal components dengan tetap memlihara variansi dataset. Self-similarity test mencapai akurasi 100\% dan sistem mampu generalize dengan cukup baik terhadap cover buku di luar dataset training. Response time konsisten di bawah 100ms memberikan user experience yang excellent.
+  
+  \item \textbf{LSA untuk Text Recommendation Relevan}\newline Sistem rekomendasi menggunakan LSA dengan 50 latent topics berhasil menangkap semantic relationship antar dokumen. Rekomendasi yang dihasilkan sangat relevan secara topik dengan similarity scores tinggi (>0.75), mencakup variasi level dari introductory hingga advanced books yang memberikan natural progression path bagi reader.
+  
+  \item \textbf{Arsitektur Client-Server}\newline Implementasi dengan arsitektur client-server three-tier (frontend React, backend Go, data layer) memberikan modularitas tinggi, memudahkan development paralel dan maintenance. Pemisahan concerns yang jelas antara presentation, application, dan data layer memungkinkan future scaling dan enhancement tanpa major refactoring.
+  
+  \item \textbf{Deployment dengan Docker Production-Ready}\newline Containerization menggunakan Docker dengan multi-stage builds menghasilkan image yang optimal (backend 90MB, frontend 130MB). Docker memudahkan deployment dengan single command dan consistent environment dari development hingga production.
+  
+  \item \textbf{Testing Komprehensif Validasi Sistem}\newline Eksperimen dengan 3 kasus uji text search, 3 kasus uji image search dari dataset, 2 kasus uji custom covers, dan 2 screenshot rekomendasi menunjukkan sistem berfungsi sesuai requirement. Analisis hasil menunjukkan PCA dan LSA mampu menangkap visual dan semantic patterns dengan baik, menghasilkan search dan recommendation yang akurat dan relevan.
+\end{enumerate}
+
+Secara keseluruhan, sistem Mjolnir berhasil memenuhi seluruh requirement Tugas Besar 2 dengan implementasi algoritma yang tepat, fitur search dan recommendation yang fungsional, serta deployment yang efisien dan dokumentasi yang komprehensif.
+
+% ==================================================
+% 5.2 Saran
+% ==================================================
+\subsection{Saran}
+
+
+Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
+
+\textbf{Untuk Asisten Mata Kuliah:}
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \textbf{Timeline Tugas}\newline Alokasi waktu 3-4 minggu cukup sempit mengingat ke-chaos-an tugas besar di IF ini, tolong perpanjang deadlinenya.
+\end{enumerate}
+
+\textbf{Untuk Pengembangan Sistem Mjolnir ke Depan:}
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item Implementasi incremental training untuk PCA/LSA agar dapat handle dataset dinamis tanpa full retraining.
+  \item Tambahkan fitur personalized recommendation dengan user preference tracking.
+  \item Menambahkan autentikasi dan user management system agar fitur-fitur seperti personalized recommendation dapat diimplementasikan.
+\end{enumerate}
+
+% ==================================================
+% 5.3 Refleksi Pribadi
+% ==================================================
+\subsection{Refleksi Pribadi Anggota Kelompok}
+
+\subsubsection{13524034 - Jason Edward Salim}
+
+\textbf{Peran}: Frontend Developer dan DevOps
+
+\textbf{Refleksi}: stay laper keep thriving
+
+\subsubsection{13524037 - Nicholas Wise Saragih}
+
+\textbf{Peran}: Backend Developer
+
+\textbf{Refleksi}: Maaf sudah banyak takeover ya, Jason dan Athilla. Semoga sehat selalu saudara perangku di AkuMasukInkubatorITEDxITB.
+
+\subsubsection{13524068 - Athilla Zaidan Zidna Fann}
+
+\textbf{Peran}: Documentation dan QA (Laporan dan Full Testing)
+
+\textbf{Refleksi}: IF berat ye ternyata
+
+\section*{DAFTAR PUSTAKA}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.5em, itemsep=0.3em]
+
+\item R. Munir, ``Aljabar Linier dan Geometri,'' Program Studi Teknik Informatika, Institut Teknologi Bandung. \url{https://informatika.stei.itb.ac.id/~rinaldi.munir/AljabarGeometri/algeo.htm}.
+
+\item G. H. Golub and C. F. Van Loan, \textit{Matrix Computations}, 4th ed. Baltimore, MD, USA: Johns Hopkins University Press, 2013.
+
+\item I. T. Jolliffe, \textit{Principal Component Analysis}, 2nd ed. New York, NY, USA: Springer-Verlag, 2002.
+
+\item S. Deerwester, S. T. Dumais, G. W. Furnas, T. K. Landauer, and R. Harshman, ``Indexing by latent semantic analysis,'' \textit{Journal of the American Society for Information Science}, vol. 41, no. 6, pp. 391--407, Sep. 1990.
+
+\item G. Salton and C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' \textit{Information Processing \& Management}, vol. 24, no. 5, pp. 513--523, 1988.
+
+\item G. Strang, \textit{Introduction to Linear Algebra}, 5th ed. Wellesley, MA, USA: Wellesley-Cambridge Press, 2016.
+
+\item C. D. Manning, P. Raghavan, and H. Schütze, \textit{Introduction to Information Retrieval}. Cambridge, UK: Cambridge University Press, 2008.
+
+\item The Go Authors. ``The Go Programming Language.'' Google LLC. \url{https://go.dev/}.
+
+\item Docker Inc. ``Docker: Accelerated container application development.'' \url{https://www.docker.com/}.
+
+\item M. Turk and A. Pentland, ``Eigenfaces for recognition,'' \textit{Journal of Cognitive Neuroscience}, vol. 3, no. 1, pp. 71--86, Jan. 1991.
+
 \end{enumerate}
 
 
