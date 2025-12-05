@@ -22,15 +22,15 @@ import (
 const pathData = "data"
 
 var (
-	cacheLocation = pathData+"/"+"cache"
-	mapperPath = pathData+"/"+"mapper.json"
-	lsaModel *algeo.LSAModel
-	pcaModel *algeo.PCAModel
-	docIDs []string
-	booksMap map[string]Book
-	coverW  int
-	coverH int
-	frontendUrl string
+	cacheLocation = pathData + "/" + "cache"
+	mapperPath    = pathData + "/" + "mapper.json"
+	lsaModel      *algeo.LSAModel
+	pcaModel      *algeo.PCAModel
+	docIDs        []string
+	booksMap      map[string]Book
+	coverW        int
+	coverH        int
+	frontendUrl   string
 )
 
 type Book struct {
@@ -155,7 +155,7 @@ func loadModels(mapper preprocess.Mapper) error {
 	}
 
 	result, err := train.Build(mapper, train.Options{
-		LocationData: pathData,
+		LocationData:  pathData,
 		PCAComponents: 50,
 		LSAComponents: 50,
 	})
