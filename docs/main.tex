@@ -1079,8 +1079,8 @@ border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi meng
  memberikan \textit{feedback} visual yang halus:
 \begin{itemize}[leftmargin=1.5em]
   \item \textit{Efek hover}: Scale 1.05 dengan translasi vertikal -5px pada book cards.
-  \item \textit{Responsive feedback pada click}: Scale 0.95 untuk memberikan kesan tombol ditekan.
-  \item \textit{Transition }: Fade-in dengan durasi 300ms saat komponen dimuat.
+  \item \textit{Responsive feedback}: Scale 0.95 untuk memberikan kesan tombol ditekan.
+  \item \textit{Transition}: Fade-in dengan durasi 300ms saat komponen dimuat.
 \end{itemize}
 
 \textbf{5. Feedback dan Affordance}
@@ -1613,19 +1613,16 @@ Berdasarkan kasus uji yang dilakukan, dapat disimpulkan beberapa hal:
   \item Solusi: incremental training atau distributed processing untuk scale-up
 \end{itemize}
 
-\section*{BAB V \quad PENUTUP}
+\section{Penutup}
 
-% ==================================================
-% 5.1 Kesimpulan
-% ==================================================
-\subsection{5.1 Kesimpulan}
+\subsection{Kesimpulan}
 
 Berdasarkan pengerjaan Tugas Besar 2 IF2123, dapat disimpulkan beberapa hal:
 
 \begin{enumerate}[label=\arabic*., leftmargin=2em]
   \item \textbf{Implementasi Algoritma Berhasil}\newline Sistem Mjolnir berhasil mengimplementasikan algoritma Singular Value Decomposition (SVD), Principal Component Analysis (PCA), dan Latent Semantic Analysis (LSA) dari scratch tanpa menggunakan library eksternal untuk operasi matriks lanjutan. Implementasi menggunakan metode Power Iteration untuk eigenvalue decomposition menunjukkan hasil yang akurat dengan convergence yang stabil.
   
-  \item \textbf{PCA untuk Image Search Efektif}\newline Pencarian berbasis gambar menggunakan PCA berhasil mereduksi dimensi dari 60000 (200x300 pixels grayscale) menjadi k principal components dengan tetap memlihara variansi dataset. Self-similarity test mencapai akurasi 100\% dan sistem mampu generalize dengan cukup baik terhadap cover buku di luar dataset training. Response time konsisten di bawah 100ms memberikan user experience yang excellent.
+  \item \textbf{PCA untuk Image Search Efektif}\newline Pencarian berbasis gambar menggunakan PCA berhasil mereduksi dimensi dari 60000 (200x300 pixels grayscale) menjadi k principal components dengan tetap memelihara variansi dataset. Self-similarity test mencapai akurasi 100\% dan sistem mampu generalize dengan cukup baik terhadap cover buku di luar dataset training. Response time konsisten di bawah 100ms memberikan user experience yang excellent.
   
   \item \textbf{LSA untuk Text Recommendation Relevan}\newline Sistem rekomendasi menggunakan LSA dengan 50 latent topics berhasil menangkap semantic relationship antar dokumen. Rekomendasi yang dihasilkan sangat relevan secara topik dengan similarity scores tinggi (>0.75), mencakup variasi level dari introductory hingga advanced books yang memberikan natural progression path bagi reader.
   
@@ -1638,11 +1635,7 @@ Berdasarkan pengerjaan Tugas Besar 2 IF2123, dapat disimpulkan beberapa hal:
 
 Secara keseluruhan, sistem Mjolnir berhasil memenuhi seluruh requirement Tugas Besar 2 dengan implementasi algoritma yang tepat, fitur search dan recommendation yang fungsional, serta deployment yang efisien dan dokumentasi yang komprehensif.
 
-% ==================================================
-% 5.2 Saran
-% ==================================================
 \subsection{Saran}
-
 
 Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
 
@@ -1658,9 +1651,6 @@ Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
   \item Menambahkan autentikasi dan user management system agar fitur-fitur seperti personalized recommendation dapat diimplementasikan.
 \end{enumerate}
 
-% ==================================================
-% 5.3 Refleksi Pribadi
-% ==================================================
 \subsection{Refleksi Pribadi Anggota Kelompok}
 
 \subsubsection{13524034 - Jason Edward Salim}
@@ -1681,7 +1671,9 @@ Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
 
 \textbf{Refleksi}: IF berat ye ternyata
 
-\section*{DAFTAR PUSTAKA}
+\newpage
+\addcontentsline{toc}{section}{Daftar Pustaka}
+\section*{Daftar Pustaka}
 
 \begin{enumerate}[label={[\arabic*]}, leftmargin=2.5em, itemsep=0.3em]
 
@@ -1707,5 +1699,21 @@ Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
 
 \end{enumerate}
 
+\section*{Lampiran}
+\addcontentsline{toc}{section}{Lampiran}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Deskripsi} & \textbf{Tautan} \\
+\hline
+Repositori GitHub & \url{https://github.com/IRK-23/algeo2-mjolnir} \\
+\hline
+Aplikasi Web (Deployed) & \url{http://103.150.227.154:21231} \\
+\hline
+\end{tabular}
+\caption{Tautan repositori dan aplikasi web}
+\end{table}
 
 \end{document}
