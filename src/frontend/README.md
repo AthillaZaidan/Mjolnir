@@ -69,20 +69,7 @@ Aplikasi menggunakan **Tailwind CSS** dengan custom utilities:
 # Masuk ke direktori frontend
 cd src/frontend
 
-# Install dependencies
-npm install
-
-# Development server (hot reload)
-npm run dev
-
-# Build untuk production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Lint check
-npm run lint
+bun run dev --port 21231
 ```
 
 ## 📊 Environment Variables

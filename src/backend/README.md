@@ -80,9 +80,6 @@ Route definitions:
 # Masuk ke direktori backend
 cd src/backend
 
-# Install dependencies
-go get .
-
 # Jalankan server (port 21232)
 go run .
 
