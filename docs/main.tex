@@ -22,8 +22,6 @@
 \usepackage{subcaption}
 \usepackage{longtable}
 \usepackage{indentfirst}
-\usepackage{longtable}
-\usepackage{array}
 
 
 
@@ -311,7 +309,7 @@ Pendekatan utama ini menjamin bahwa sistem pencarian visual dapat bekerja cepat,
     \item \textbf{Penentuan Inverse Document Frequency (IDF)}\newline  
     IDF mengukur seberapa spesifik kata $t$ pada seluruh korpus dokumen. Kata yang muncul di banyak dokumen akan memiliki IDF rendah. IDF dapat dihitung dengan persamaan:
     \[
-    \text{IDF}(t, D) = \log\left( \frac{N}{1 + n_t} \right)
+    \text{IDF}(t, D) = \log_{10}\left( \frac{N}{1 + n_t} \right)
     \]
     dengan $N$ adalah jumlah total dokumen dan $n_t$ adalah jumlah dokumen yang mengandung term $t$. Penambahan 1 pada penyebut mencegah pembagian nol.
     \item \textbf{Kalkulasi skor TF-IDF}  \newline
@@ -699,7 +697,7 @@ func Exists(dir string) (bool, error)
 Format penyimpanan menggunakan library \texttt{encoding/gob} untuk serialisasi binary yang efisien.
 
 \subsubsection{Metrik Performa}
-Berdasarkan hasil training dengan dataset 523 buku:
+Berdasarkan hasil training pada 523 buku menggunakan worker paralel, berikut performa waktu untuk melakukan preprocessing.
 
 \begin{table}[h]
 \centering
@@ -731,9 +729,9 @@ Normalize Document Representations & 2.00ms \\
 \hline
 \end{tabular}
 \caption{Performance metrics untuk training model (523 dokumen)}
+\caption*{Note: waktu dapat bervariasi tergantung spesifikasi device dan jumlah parallel workers.}
 \end{table}
 
-\textbf{Dimensi Data:}
 \begin{itemize}
     \item Jumlah dokumen: 523 buku
     \item Parallel workers
@@ -808,7 +806,6 @@ Proses ini diulang hingga $k$ eigenpair yang diinginkan diperoleh. Algoritma len
 \end{enumerate}
 
 Pada implementasi Mjolnir, digunakan $\epsilon = 10^{-12}$ sebagai toleransi konvergensi dan maksimum 200 iterasi per eigenvector.
-
 SVD dari matriks $A \in \mathbb{R}^{m \times n}$ dinyatakan sebagai $A = U \Sigma V^T$. Hubungan antara SVD dan eigendecomposition adalah:
 \begin{itemize}[leftmargin=1.5em]
   \item Kolom-kolom $V$ (right singular vectors) adalah eigenvectors dari $A^T A$
@@ -996,7 +993,6 @@ src/
     hooks/                 Custom hooks dan Context API
     pages/                 Halaman utama (Home, Catalog, Book, About)
     assets/                Font dan aset statis
-    hooks/                Custom hooks dan Context API
 \end{verbatim}
 
 Navigasi antar halaman diimplementasikan menggunakan \textbf{React Router} dengan pendekatan \textit{client-side routing}. 
@@ -1046,6 +1042,8 @@ Setiap request dilengkapi dengan \textit{error handling} yang menampilkan notifi
 
 Pengembangan antarmuka Mjolnir mengadopsi berbagai prinsip \textit{User Interface} dan \textit{User Experience} untuk memastikan aplikasi tidak hanya fungsional tetapi juga menyenangkan untuk digunakan. Berikut adalah prinsip-prinsip utama yang diimplementasikan:
 
+\vspace{0.5cm}
+
 \textbf{1. Visual Hierarchy dan Konsistensi:} Sistem tipografi yang konsisten diterapkan menggunakan font \textbf{SF Pro}. 
 Konsistensi visual dijaga melalui penggunaan \textit{design tokens} yang didefinisikan dalam Tailwind CSS, termasuk spacing, 
 border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi mengikuti hierarki yang jelas:
@@ -1055,6 +1053,8 @@ border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi meng
   \item Heading 3 (h3): 3xl--5xl untuk subsection.
   \item Body text: text-base hingga text-lg untuk konten.
 \end{itemize}
+
+\vspace{0.5cm}
 
 \textbf{2. Glassmorphism Design:} Aplikasi mengadopsi estetika \textbf{glassmorphism} yang ditandai dengan
  elemen-elemen semi-transparan dengan efek blur. Pendekatan ini memberikan kesan modern dan elegan sambil
@@ -1066,6 +1066,7 @@ border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi meng
 }
 \end{verbatim}
 
+\vspace{0.5cm}
 
 \textbf{3. Responsive Design:} Seluruh komponen didesain dengan pendekatan \textit{mobile-first} dan menggunakan breakpoint responsif Tailwind CSS:
 \begin{itemize}[leftmargin=1.5em]
@@ -1074,6 +1075,7 @@ border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi meng
   \item \texttt{lg} (1024px): Layout desktop dengan navigasi horizontal.
 \end{itemize}
 
+\vspace{0.5cm}
 
 \textbf{4. Micro-interactions dan Animasi:} Animasi diimplementasikan menggunakan library \textbf{Framer Motion} untuk
  memberikan \textit{feedback} visual yang halus:
@@ -1082,6 +1084,8 @@ border-radius, dan shadow yang seragam di seluruh komponen. Skala tipografi meng
   \item \textit{Responsive feedback}: Scale 0.95 untuk memberikan kesan tombol ditekan.
   \item \textit{Transition}: Fade-in dengan durasi 300ms saat komponen dimuat.
 \end{itemize}
+
+\vspace{0.5cm}
 
 \textbf{5. Feedback dan Affordance}
 Setiap elemen interaktif memberikan \textit{feedback} yang jelas kepada pengguna:
@@ -1094,7 +1098,7 @@ Setiap elemen interaktif memberikan \textit{feedback} yang jelas kepada pengguna
 
 \subsection{Dataset dan Preprocessing}
 
-Dataset yang digunakan pada sistem Mjolnir adalah koleksi 523 buku berbahasa Inggris yang disediakan oleh asisten tugas besar IF2123. Setiap buku terdiri dari tiga komponen utama: metadata (ID, title), konten teks (file .txt), dan gambar sampul (file .jpg).
+Dataset yang digunakan pada sistem Mjolnir adalah koleksi \textbf{523 buku} berbahasa Inggris yang disediakan oleh asisten tugas besar IF2123. Setiap buku terdiri dari tiga komponen utama: metadata (ID, title), konten teks (file .txt), dan gambar sampul (file .jpg).
 
 \subsubsection{Struktur Dataset}
 
@@ -1280,7 +1284,7 @@ docker run --rm -p 21231:80 mjolnir-frontend-local
 \end{verbatim}}
 
 Setelah kedua container berjalan, aplikasi dapat diakses melalui browser pada alamat \texttt{http://localhost:21231}.
-    \item {Deployment Server\
+    \item {Deployment Server}
 
 Untuk menjalankan backend server, lakukan build Docker image dan jalankan container dengan konfigurasi berikut:
 \begin{verbatim}
@@ -1325,7 +1329,7 @@ Parameter yang digunakan:
 
 Setelah kedua container berjalan, aplikasi dapat diakses melalui browser pada alamat \texttt{http://<SERVER\_IP>:21231}.
     
-    }
+    
 \end{enumerate}
 
 
@@ -1356,6 +1360,7 @@ Pencarian berbasis teks menggunakan algoritma \textbf{string matching} untuk men
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{411.png}
+    \caption{Hasil pencarian dengan query ``Alice''}
     \label{fig:text1}
 \end{figure}
 
@@ -1374,6 +1379,7 @@ Hasil pencarian berhasil menunjukkan hanya 2 buku dimana hanya dua buku ini di d
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{412.png}
+    \caption{Hasil pencarian dengan query ``War''}
     \label{fig:text2}
 \end{figure}
 
@@ -1392,6 +1398,7 @@ Hasil pencarian menunjukkan buku-buku yang relevan dengan kata kunci "War" yang 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{413.png}
+    \caption{Hasil pencarian dengan query ``Democracy''}
     \label{fig:text3}
 \end{figure}
 
@@ -1419,6 +1426,7 @@ Pencarian berbasis gambar menggunakan algoritma Principal Component Analysis (PC
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{421.png}
+    \caption{Hasil pencarian gambar ``The Wonderful Wizard of Oz''}
     \label{fig:img1}
 \end{figure}
 
@@ -1437,6 +1445,7 @@ Program berhasil mengembalikan buku yang benar dengan Book ID 55 sebagai top-1 r
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{422.png}
+    \caption{Hasil pencarian gambar ``A Treatise of Human Nature''}
     \label{fig:img2}
 \end{figure}
 
@@ -1455,6 +1464,7 @@ Program berhasil mengembalikan buku yang benar dengan Book ID 4705 sebagai top-1
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{423.png}
+    \caption{Hasil pencarian gambar ``The Adventures of Sherlock Holmes''}
     \label{fig:img3}
 \end{figure}
 
@@ -1469,7 +1479,7 @@ Program berhasil mengembalikan buku yang benar dengan Book ID 1661 sebagai top-1
 Kasus uji dengan gambar sampul buku yang tidak ada dalam dataset dan dilakukan secara bebas untuk menguji robustness sistem dalam menangani query baru dan kemampuan generalisasi PCA model.
 
 % ---------- Kasus Uji 1 ----------
-\subsubsection{Kasus Uji 1: Custom Cover "Gulliver'S Travels"}
+\subsubsection{Kasus Uji 1: Custom Cover "Gulliver's Travels"}
 
 \textbf{Input:} Upload gambar sampul buku "Gulliver's Travels" 
 
@@ -1480,6 +1490,7 @@ Kasus uji dengan gambar sampul buku yang tidak ada dalam dataset dan dilakukan s
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{431.png}
+    \caption{Hasil pencarian custom cover ``Gulliver's Travels''}
     \label{fig:custom1}
 \end{figure}
 
@@ -1498,7 +1509,8 @@ Sistem berhasil mengenali secara persis cover dari buku Gulliver's Travels dan m
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{432.png}
-    \label{fig:custom1}
+    \caption{Hasil pencarian custom cover ``The Wind and Willows''}
+    \label{fig:custom2}
 \end{figure}
 
 \textbf{Analisis:}
@@ -1521,6 +1533,7 @@ Sistem rekomendasi menggunakan LSA untuk menampilkan 5 buku yang paling relevan 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{441.png}
+    \caption{Rekomendasi untuk buku ``Alice's Adventures in Wonderland''}
     \label{fig:rec1}
 \end{figure}
 
@@ -1537,6 +1550,7 @@ Buku yang ditampilkan di sistem rekomendasi adalah buku yang memiliki isi mirip 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{442.png}
+    \caption{Rekomendasi untuk buku ``Democracy in America --- Volume 1''}
     \label{fig:rec2}
 \end{figure}
 
@@ -1554,63 +1568,43 @@ Berdasarkan kasus uji yang dilakukan, dapat disimpulkan beberapa hal:
 
 \textbf{Kelebihan:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Cosine similarity scores konsisten (range 0.70-0.95 untuk buku yang relevan)
+  \item Cosine similarity scores konsisten (range 0.70-0.95 untuk buku yang relevan).
 \end{itemize}
 
 \textbf{Limitasi:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Bahasa terbatas pada English (stopword list dan vocabulary)
+  \item Bahasa terbatas pada English (stopword list dan vocabulary).
 \end{itemize}
 
 \subsubsection{Efektivitas Image Search (PCA)}
 
 \textbf{Kelebihan:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Self-similarity test 100\% akurat (distance = 0.00 untuk exact match)
-  \item Berhasil menangkap visual patterns: color scheme, layout, typography
-  \item Generalize dengan baik untuk custom covers di luar dataset
-  \item Dimensionality reduction (60000 -> 50) sangat efisien tanpa loss signifikan
+  \item Self-similarity test 100\% akurat (distance = 0.00 untuk exact match).
+  \item Berhasil menangkap visual patterns: color scheme, layout, typography.
+  \item Generalize dengan baik untuk custom covers di luar dataset.
+  \item Dimensionality reduction (60000 -> 50) sangat efisien tanpa loss signifikan.
 \end{itemize}
 
 \textbf{Limitasi:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Sensitivity terhadap extreme variation (cover dengan ilustrasi complex vs minimalis)
-  \item Grayscale conversion menghilangkan color information (trade-off untuk efisiensi)
-  \item Performance tergantung pada variance explained by k components (87\%)
+  \item Sensitif terhadap variasi warna yang kompleks (cover dengan ilustrasi complex vs minimalis).
+  \item Konversi ke grayscale menghilangkan color information (trade-off untuk efisiensi).
 \end{itemize}
 
 \subsubsection{Efektivitas Recommendation System}
 
 \textbf{Kelebihan:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Rekomendasi sangat relevan secara topik dengan source book
-  \item Fast response time (<50ms) karena pre-computed embeddings
-  \item Tidak perlu user input, automatic berdasarkan book content
+  \item Rekomendasi sangat relevan secara topik dengan source book.
+  \item Fast response time (<50ms) karena pre-computed embeddings.
+  \item Tidak perlu user input, automatic berdasarkan book content.
 \end{itemize}
 
 \textbf{Limitasi:}
 \begin{itemize}[leftmargin=1.5em]
-  \item Buku baru perlu di-add ke training untuk dapat rekomendasi akurat
-  \item Tidak personalized (semua user mendapat rekomendasi sama untuk buku yang sama)
-\end{itemize}
-
-\subsubsection{Performance dan Scalability}
-
-\textbf{Metrics yang Dicapai:}
-\begin{itemize}[leftmargin=1.5em]
-  \item Initialization time: sekitar 30 detik untuk 523 buku (preprocessing + training)
-  \item Text search response time: 15-80ms (query to results)
-  \item Image search response time: 40-100ms (termasuk upload processing)
-  \item Recommendation retrieval: 20-40ms (pre-computed similarity)
-  \item Memory footprint: 250-300MB (models + embeddings cached)
-\end{itemize}
-
-\textbf{Scalability Analysis:}
-\begin{itemize}[leftmargin=1.5em]
-  \item Algoritma linear terhadap dataset size: $O(N \cdot k)$ untuk query
-  \item Suitable untuk dataset hingga 10,000 buku dengan implementasi sekarang
-  \item Kemungkinan bottleneck: preprocessing time untuk dataset sangat besar
-  \item Solusi: incremental training atau distributed processing untuk scale-up
+  \item Buku baru perlu di-add ke training untuk dapat rekomendasi akurat.
+  \item Tidak personalized (semua user mendapat rekomendasi sama untuk buku yang sama).
 \end{itemize}
 
 \section{Penutup}
@@ -1626,9 +1620,9 @@ Berdasarkan pengerjaan Tugas Besar 2 IF2123, dapat disimpulkan beberapa hal:
   
   \item \textbf{LSA untuk Text Recommendation Relevan}\newline Sistem rekomendasi menggunakan LSA dengan 50 latent topics berhasil menangkap semantic relationship antar dokumen. Rekomendasi yang dihasilkan sangat relevan secara topik dengan similarity scores tinggi (>0.75), mencakup variasi level dari introductory hingga advanced books yang memberikan natural progression path bagi reader.
   
-  \item \textbf{Arsitektur Client-Server}\newline Implementasi dengan arsitektur client-server three-tier (frontend React, backend Go, data layer) memberikan modularitas tinggi, memudahkan development paralel dan maintenance. Pemisahan concerns yang jelas antara presentation, application, dan data layer memungkinkan future scaling dan enhancement tanpa major refactoring.
+  \item \textbf{Arsitektur Client-Server}\newline Implementasi dengan arsitektur client-server memudahkan development paralel, maintenance, serta \textit{separation of concerns} yang logis.
   
-  \item \textbf{Deployment dengan Docker Production-Ready}\newline Containerization menggunakan Docker dengan multi-stage builds menghasilkan image yang optimal (backend 90MB, frontend 130MB). Docker memudahkan deployment dengan single command dan consistent environment dari development hingga production.
+  \item \textbf{Deployment dengan Docker Production-Ready}\newline Containerization menggunakan Docker dengan multi-stage builds menghasilkan image yang optimal. Docker memudahkan deployment dengan single command dan consistent environment dari development hingga production.
   
   \item \textbf{Testing Komprehensif Validasi Sistem}\newline Eksperimen dengan 3 kasus uji text search, 3 kasus uji image search dari dataset, 2 kasus uji custom covers, dan 2 screenshot rekomendasi menunjukkan sistem berfungsi sesuai requirement. Analisis hasil menunjukkan PCA dan LSA mampu menangkap visual dan semantic patterns dengan baik, menghasilkan search dan recommendation yang akurat dan relevan.
 \end{enumerate}
@@ -1663,7 +1657,8 @@ Beberapa saran untuk asisten dan pengembangan tugas besar selanjutnya:
 
 \textbf{Peran}: Backend Developer
 
-\textbf{Refleksi}: Maaf sudah banyak takeover ya, Jason dan Athilla. Semoga sehat selalu saudara perangku di AkuMasukInkubatorITEDxITB.
+\textbf{Refleksi}: Terima kasih atas perjalanan panjangnya, Jason dan Athilla. Semoga sehat selalu saudara perangku 
+di AkuMasukInkubatorITEDxITB.
 
 \subsubsection{13524068 - Athilla Zaidan Zidna Fann}
 
