@@ -141,12 +141,14 @@ func setCoverSize(mapper preprocess.Mapper) {
 
 func loadModels(mapper preprocess.Mapper) error {
 	if ok, err := caching.Exists(cacheLocation); err == nil && ok {
+		startTime := time.Now()
 		pca, lsa, err := caching.Load(cacheLocation)
 		if err == nil {
 			pcaModel = pca
 			lsaModel = lsa
 			docIDs = append([]string(nil), lsa.DocIDs...)
-			log.Printf("Cache from %s", cacheLocation)
+			endTime := time.Since(startTime)
+			log.Printf("Cache from %s\nTime taken: %v\n", cacheLocation, endTime)
 			return nil
 		}
 		log.Printf("Failed to load cache: %v", err)
@@ -234,6 +236,9 @@ func main() {
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		limit := 10
 		offset := 0
+
+		startTime := time.Now()
+
 		if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
 			if parse, err := strconv.Atoi(limitStr); err == nil && parse > 0 {
 				limit = parse
@@ -268,6 +273,8 @@ func main() {
 			end = total
 		}
 
+		endTime := time.Since(startTime)
+		log.Printf("Books fetched\nTime taken: %v\n", endTime)
 		retResp(w, http.StatusOK, BooksResponse{
 			Status:  "success",
 			Results: filtered[offset:end],
@@ -361,6 +368,7 @@ func main() {
 		books := make([]RecommendationBook, 0, len(ids))
 		for i, idd := range ids {
 			if book, ok := booksMap[idd]; ok {
+				log.Printf("  %d. %s (ID: %s, score: %.6f)", i+1, book.Title, idd, scores[i])
 				books = append(books, RecommendationBook{
 					ID:    book.ID,
 					Title: book.Title,
@@ -384,6 +392,8 @@ func main() {
 		izinnnCors(w)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		startTime := time.Now()
 
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
@@ -418,7 +428,6 @@ func main() {
 			return
 		}
 
-		log.Printf("LSA Text search results:")
 		results := make([]RecommendationBook, 0, len(similarIDs))
 		for i, docID := range similarIDs {
 			if book, ok := booksMap[docID]; ok {
@@ -433,7 +442,9 @@ func main() {
 			}
 		}
 
-		log.Printf("Text search returned %d results", len(results))
+		endTime := time.Since(startTime)
+
+		log.Printf("LSAAAAA: %v\nTime taken: %v\n", similarIDs, endTime)
 		retResp(w, http.StatusOK, TextSearchResponse{
 			Status:  "success",
 			Results: results,
