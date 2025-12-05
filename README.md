@@ -1,80 +1,81 @@
-# Tugas Besar 2 Aljabar Linier dan Geometri
+# Mjolnir - Digital Library System
+
+Sistem perpustakaan digital dengan fitur pencarian gambar (PCA) dan rekomendasi teks (LSA) untuk Tugas Besar 2 IF2123 Aljabar Linier dan Geometri.
+
+## Anggota Kelompok
+
+| NIM | Nama |
+|-----|------|
+| 13524034 | Jason Edward Salim |
+| 13524037 | Nicholas Wise Saragih |
+| 13524068 | Athilla Zaidan Zidna Fann |
 
 ## Menjalankan Aplikasi
 
-1. Frontend (Port 21231):
+### 1. Clone Repository
 
-   ```
-   cd src/frontend
-   bun run dev --port 21231
-   ```
+```bash
+git clone https://github.com/IRK-23/algeo2-mjolnir.git
+cd algeo2-mjolnir
+```
 
-2. Backend (Port 21232):
+### 2. Install Dependencies
 
-   ```
-   cd src/backend
-   go run .
-   ```
+**Frontend:**
 
-### Directory
+Pastikan anda sudah mengunduh [package manager Bun](https://bun.com/docs/installation).
 
-1. `data`: berisi dataset yang digunakan pada aplikasi ini. Pada repository remote di GitHub tidak disertakan isinya agar efisien.
-2. `docs`: berisi laporan tugas besar dan dokumen lainnya.
-3. `src`: berisi source code aplikasi dengan `frontend` and `backend` untuk menyimpan kode aplikasi client dan server.
-4. `test`: berisi testcase aplikasi.
+```bash
+cd src/frontend
+bun install
+```
 
-### Deployment pada Server
+Pastikan anda sudah mengunduh [Golang](https://go.dev/doc/install).
 
-Pada deployment ini, digunakan docker containerization ke server Nginx
+**Backend:**
+```bash
+cd src/backend
+go mod download
+```
 
-1. Login pada Docker Desktop
-2. Build & Push \
-   Sesuaikan tahap ini dengan username maupun url API masing-masing
+### 3. Jalankan Aplikasi
 
-   ```
-   docker build -t jsndwrd/mjolnir-backend:latest . -f be.Dockerfile
-   docker push jsndwrd/mjolnir-backend:latest
+**Frontend** (Port 21231):
+```bash
+cd src/frontend
+bun run dev --port 21231
+```
 
-   docker build -t jsndwrd/mjolnir-frontend:latest --build-arg VITE_API_URL=http://103.150.227.154:21232 -f fe.Dockerfile .
-   docker push jsndwrd/mjolnir-frontend:latest
-   ```
+**Backend** (Port 21232):
+```bash
+cd src/backend
+go run .
+```
 
-   Untuk local deployment sendiri, cukup gunakan command berikut tanpa melanjutkan ke langkah 3.\
-   Sesuaikan path backend dengan directory masing-masing
+Akses aplikasi di `http://localhost:21231`
 
-   ```
-   docker build -t mjolnir-backend-local -f be.Dockerfile .
-   docker run --rm -p 21232:21232 -e FRONTEND_URL=http://localhost:21231 -v "<directory-root>/algeo2-mjolnir/src/backend/data:/app/data:ro" mjolnir-backend-local
+## Struktur Direktori
 
-   docker build -t mjolnir-frontend-local --build-arg VITE_API_URL=http://localhost:21232 -f fe.Dockerfile .
-   docker run --rm -p 21231:80 mjolnir-frontend-local
-   ```
+```
+algeo2-mjolnir/
+├── data/          # Dataset buku (covers & txt)
+├── docs/          # Laporan LaTeX
+├── src/
+│   ├── backend/   # Go server (PCA, LSA, SVD)
+│   └── frontend/  # React + TypeScript app
+└── test/          # Test cases
+```
 
-3. Pada server Nginx \
-   Copy file `docker-compose.yml` ke dalam suatu folder dalam server.\
-   Pada folder tersebut juga, pastikan sudah memiliki folder `data` yang berisikan `mapper.json`, `cover`, dan `txt`\
-   Selain itu, jika server memiliki spesifikasi CPU ataupun RAM yang tidak memadai, kita dapat menjalankan `go run ./cache` secara lokal lalu menyimpan cache `lsa.gob` dan `pca.gob` yang dihasilkan pada folder `data/cache` pada server.\
-   Selanjutnya, kita dapat melakukan pull & run docker containernya.\
-   Pastikan juga bahwa konfigurasi Nginx sudah sesuai.\
-   Contoh directory:
+## Docker Deployment
 
-   ```
-   algeo-izin
-   --data
-   ----cache
-   ----mapper.json
-   ----txt
-   ----cover
-   --docker-compose.yml
-   ```
+**Local:**
+```bash
+# Backend
+docker build -t mjolnir-backend -f be.Dockerfile .
+docker run --rm -p 21232:21232 -e FRONTEND_URL=http://localhost:21231 \
+  -v "$(pwd)/src/backend/data:/app/data:ro" mjolnir-backend
 
-   Command Docker pada Server:
-
-   ```
-   docker pull jsndwrd/mjolnir-backend:latest
-   docker pull jsndwrd/mjolnir-frontend:latest
-
-   docker run -d --name mjolnir-backend -p 21232:21232 -e FRONTEND_URL=http://103.150.227.154:21231 -e VITE_API_URL=http://103.150.227.154:21232 -e PORT=21232 -v ~/apps/algeo-izin/data:/app/data:ro jsndwrd/mjolnir-backend:latest
-
-   docker run -d --name mjolnir-frontend -p 21231:80 -e VITE_API_URL=http://103.150.227.154:21232 jsndwrd/mjolnir-frontend:latest
-   ```
+# Frontend
+docker build -t mjolnir-frontend --build-arg VITE_API_URL=http://localhost:21232 -f fe.Dockerfile .
+docker run --rm -p 21231:80 mjolnir-frontend
+```
