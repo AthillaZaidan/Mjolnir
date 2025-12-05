@@ -27,7 +27,7 @@ export default function About() {
         </div>
 
         <div className="w-full mt-12 bg-glass p-6 rounded-xl text-justify">
-          <h3 className="mb-4">About Mjolnir</h3>
+          {/* <h3 className="mb-4">About Mjolnir</h3> */}
           <div className="space-y-4 text-base leading-relaxed">
             <p>
               <span className="font-semibold">Mjolnir</span> is a digital

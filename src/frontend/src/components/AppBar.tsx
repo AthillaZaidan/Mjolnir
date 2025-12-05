@@ -63,7 +63,7 @@ export default function AppBar() {
       <div className="fixed top-0 z-50 flex h-16 w-full items-center gap-2 md:gap-4 px-2 md:px-4 bg-gray-900">
         <div className={`w-12 flex-none ${isHome ? "max-md:hidden" : ""}`}>
           <a href="/">
-            <img src="/mascot.png" alt="Mjolnir" className="h-12 w-12" />
+            <img src="/mjolnir.png" alt="Mjolnir" className="w-12 h-auto" />
           </a>
         </div>
 
